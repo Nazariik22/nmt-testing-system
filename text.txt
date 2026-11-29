@@ -1,0 +1,56 @@
+nmt-system/
+│
+├── index.html
+├── 404.html
+│
+├── admin/
+│   ├── dashboard.html
+│   ├── users.html
+│   ├── classes.html
+│   ├── tests.html
+│   ├── testing.html
+│   └── statistics.html
+│
+├── teacher/
+│   ├── dashboard.html
+│   ├── tests.html
+│   └── create-test.html
+│
+├── student/
+│   ├── testing.html
+│   └── results.html
+│
+├── css/
+│   ├── main.css
+│   ├── auth.css
+│   ├── dashboard.css
+│   └── testing.css
+│
+├── js/
+│   ├── config/
+│   │   └── firebase.js
+│   │
+│   ├── auth/
+│   │   ├── login.js
+│   │   ├── logout.js
+│   │   └── guard.js
+│   │
+│   ├── admin/
+│   │   ├── users.js
+│   │   ├── classes.js
+│   │   ├── tests.js
+│   │   └── statistics.js
+│   │
+│   ├── teacher/
+│   │   ├── tests.js
+│   │   └── create-test.js
+│   │
+│   ├── student/
+│   │   ├── testing.js
+│   │   └── results.js
+│   │
+│   └── shared/
+│       ├── navigation.js
+│       └── utils.js
+│
+└── README.md

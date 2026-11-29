@@ -1,0 +1,95 @@
+.auth-page {
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 15% 30%, rgba(49, 91, 139, .09), transparent 32rem),
+    #f3f6fa;
+}
+.topbar {
+  min-height: 82px;
+  padding: 0 clamp(22px, 6vw, 88px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border-bottom: 1px solid #e5ebf2;
+}
+.brand { display: flex; align-items: center; gap: 12px; color: var(--navy); text-decoration: none; }
+.brand-mark {
+  width: 42px; height: 42px; border-radius: 10px;
+  display: grid; place-items: center; background: var(--navy);
+  color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .04em;
+}
+.brand-copy { display: grid; gap: 3px; }
+.brand-copy strong { font-size: 14px; letter-spacing: .11em; }
+.brand-copy small, .topbar-label { color: var(--muted); font-size: 12px; }
+.auth-main {
+  width: min(1080px, calc(100% - 40px));
+  margin: auto;
+  padding: 70px 0;
+  display: grid;
+  grid-template-columns: 1fr minmax(330px, 430px);
+  align-items: center;
+  gap: clamp(40px, 8vw, 110px);
+}
+.auth-intro { max-width: 500px; }
+.eyebrow, .card-kicker {
+  color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: .16em;
+}
+.auth-intro h1 {
+  margin: 18px 0; color: var(--navy);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(36px, 5vw, 54px); line-height: 1.12; font-weight: 600;
+}
+.intro-text { max-width: 440px; color: #5f6f83; font-size: 16px; line-height: 1.75; }
+.feature-note { display: flex; align-items: center; gap: 12px; margin-top: 34px; color: #42546b; font-size: 13px; }
+.feature-icon {
+  display: grid; place-items: center; flex: 0 0 28px; height: 28px;
+  border-radius: 50%; background: #e1ebf5; color: var(--blue); font-weight: 800;
+}
+.login-card {
+  padding: 38px; background: #fff; border: 1px solid #e3e9f0;
+  border-radius: 15px; box-shadow: 0 18px 55px rgba(23, 43, 77, .08);
+}
+.card-heading h2 { margin: 10px 0 8px; font-size: 25px; color: var(--navy); }
+.card-heading p, .help-text { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.card-heading p { margin: 0 0 27px; }
+.field-label { display: block; margin: 0 0 8px; color: #34465d; font-size: 13px; font-weight: 650; }
+.password-label { margin-top: 19px; }
+.input-wrap {
+  min-height: 48px; display: flex; align-items: center; gap: 10px;
+  padding: 0 13px; border: 1px solid var(--border); border-radius: 7px; background: #fff;
+  transition: border-color .15s, box-shadow .15s;
+}
+.input-wrap:focus-within { border-color: #6288b3; box-shadow: 0 0 0 3px rgba(40, 95, 158, .10); }
+.input-icon { color: #8291a4; font-size: 18px; }
+.input-wrap input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--navy); background: transparent; font-size: 14px; }
+.input-wrap input::placeholder { color: #9aa7b6; }
+.password-toggle { padding: 5px 0 5px 5px; border: 0; background: transparent; color: var(--blue); font-size: 11px; white-space: nowrap; }
+.submit-button {
+  width: 100%; min-height: 49px; margin-top: 10px; padding: 0 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  border: 0; border-radius: 7px; background: var(--navy); color: #fff;
+  font-size: 14px; font-weight: 650; transition: background .15s, transform .15s;
+}
+.submit-button:hover { background: var(--navy-light); }
+.submit-button:active { transform: translateY(1px); }
+.form-message { min-height: 18px; margin: 12px 0 0; color: #a13b35; font-size: 12px; }
+.help-text { margin: 20px 0 0; text-align: center; font-size: 11px; }
+.footer {
+  padding: 20px clamp(22px, 6vw, 88px); display: flex; justify-content: space-between;
+  border-top: 1px solid #e5ebf2; color: #8290a2; font-size: 11px; letter-spacing: .04em;
+}
+@media (max-width: 760px) {
+  .topbar { min-height: 70px; }
+  .topbar-label { display: none; }
+  .auth-main { grid-template-columns: 1fr; gap: 30px; padding: 48px 0; max-width: 480px; }
+  .auth-intro h1 { font-size: 38px; }
+  .auth-intro { text-align: center; }
+  .intro-text { margin-inline: auto; }
+  .feature-note { justify-content: center; }
+  .login-card { padding: 27px 23px; }
+}
+@media (max-width: 420px) {
+  .footer { gap: 12px; flex-direction: column; text-align: center; }
+}

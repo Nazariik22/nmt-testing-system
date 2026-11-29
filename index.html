@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172b4d">
+  <title>TEST SYSTEM — Вхід</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <script type="module" src="js/auth/login.js"></script>
+</head>
+<body class="auth-page">
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="TEST SYSTEM — головна">
+      <span class="brand-mark" aria-hidden="true">TS</span>
+      <span class="brand-copy">
+        <strong>TEST SYSTEM</strong>
+        <small>Освітня платформа тестування</small>
+      </span>
+    </a>
+    <span class="topbar-label">Платформа закладу освіти</span>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-intro">
+      <p class="eyebrow">ЄДИНА СИСТЕМА ТЕСТУВАННЯ</p>
+      <h1>Ваш освітній простір<br>для тестування</h1>
+      <p class="intro-text">Увійдіть до системи, щоб перейти до доступних вам інструментів та тестувань.</p>
+      <div class="feature-note">
+        <span class="feature-icon" aria-hidden="true">✓</span>
+        <span>Єдиний кабінет для адміністратора, учителів та учнів</span>
+      </div>
+    </section>
+
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="card-heading">
+        <span class="card-kicker">АВТОРИЗАЦІЯ</span>
+        <h2 id="login-title">Вхід до системи</h2>
+        <p>Введіть логін та пароль, надані адміністратором.</p>
+      </div>
+
+      <form id="login-form" novalidate>
+        <label class="field-label" for="username">Логін</label>
+        <div class="input-wrap">
+          <span class="input-icon" aria-hidden="true">♙</span>
+          <input id="username" name="username" type="text" autocomplete="username"
+                 placeholder="Введіть логін" required>
+        </div>
+
+        <label class="field-label password-label" for="password">Пароль</label>
+        <div class="input-wrap">
+          <span class="input-icon" aria-hidden="true">⌑</span>
+          <input id="password" name="password" type="password" autocomplete="current-password"
+                 placeholder="Введіть пароль" required>
+          <button class="password-toggle" id="toggle-password" type="button"
+                  aria-label="Показати пароль" aria-pressed="false">Показати</button>
+        </div>
+
+        <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+        <button class="submit-button" type="submit">Увійти до системи <span aria-hidden="true">→</span></button>
+      </form>
+
+      <p class="help-text">Не пам’ятаєте пароль? Зверніться до адміністратора закладу.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>TEST SYSTEM</span>
+    <span>Освітня платформа тестування</span>
+  </footer>
+</body>
+</html>
