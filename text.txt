@@ -54,3 +54,26 @@ nmt-system/
 │       └── utils.js
 │
 └── README.md
+
+
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDKxfzUwEN5_h4QwLEYiZROk6niB6HfZoQ",
+  authDomain: "nmt-testing-system.firebaseapp.com",
+  projectId: "nmt-testing-system",
+  storageBucket: "nmt-testing-system.firebasestorage.app",
+  messagingSenderId: "629492866148",
+  appId: "1:629492866148:web:51d8f66296c213deb5d371",
+  measurementId: "G-F7HFNT4W73"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
