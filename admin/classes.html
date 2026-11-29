@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Класи | NMT System</title>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/classes.css">
+</head>
+<body class="dashboard-body">
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo">НМТ</div>
+            <div>
+                <h2>NMT SYSTEM</h2>
+                <span>Система тестування</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section-title">ГОЛОВНЕ МЕНЮ</div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-link">
+                <span class="nav-icon">⌂</span>
+                <span>Головна</span>
+            </a>
+
+            <a href="users.html" class="nav-link">
+                <span class="nav-icon">♙</span>
+                <span>Користувачі</span>
+            </a>
+
+            <a href="classes.html" class="nav-link active">
+                <span class="nav-icon">▤</span>
+                <span>Класи</span>
+            </a>
+
+            <div class="nav-link disabled">
+                <span class="nav-icon">▧</span>
+                <span>Банк тестів</span>
+                <span class="nav-soon">Згодом</span>
+            </div>
+
+            <div class="nav-link disabled">
+                <span class="nav-icon">◷</span>
+                <span>Тестування</span>
+                <span class="nav-soon">Згодом</span>
+            </div>
+
+            <div class="nav-link disabled">
+                <span class="nav-icon">▥</span>
+                <span>Статистика</span>
+                <span class="nav-soon">Згодом</span>
+            </div>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-user">
+                <div class="user-avatar">А</div>
+                <div class="sidebar-user-info">
+                    <strong id="sidebar-user-name">Завантаження...</strong>
+                    <span>Адміністратор</span>
+                </div>
+            </div>
+
+            <button id="logout-button" class="logout-button">
+                <span>↪</span> Вийти із системи
+            </button>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <div class="breadcrumb">Кабінет / Класи</div>
+                <h1>Керування класами</h1>
+            </div>
+
+            <div class="header-user">
+                <div class="header-user-info">
+                    <strong id="header-user-name">Завантаження...</strong>
+                    <span>Адміністратор системи</span>
+                </div>
+                <div class="user-avatar header-avatar">А</div>
+            </div>
+        </header>
+
+        <section class="classes-intro">
+            <h2>Структура навчальних класів</h2>
+            <p>
+                Створюйте класи, зазначайте навчальний рік
+                та керуйте їхнім статусом.
+            </p>
+        </section>
+
+        <section class="classes-summary">
+            <article class="class-summary-card">
+                <span>Усього класів</span>
+                <strong id="total-classes">0</strong>
+            </article>
+
+            <article class="class-summary-card">
+                <span>Активних класів</span>
+                <strong id="active-classes">0</strong>
+            </article>
+
+            <article class="class-summary-card">
+                <span>Неактивних класів</span>
+                <strong id="inactive-classes">0</strong>
+            </article>
+        </section>
+
+        <section class="classes-content">
+
+            <article class="classes-panel create-class-panel">
+                <div class="classes-panel-heading">
+                    <div>
+                        <h2>Створити клас</h2>
+                        <p>Додайте новий клас до структури системи</p>
+                    </div>
+                </div>
+
+                <form id="class-form">
+
+                    <div class="class-form-grid">
+
+                        <div class="class-form-field">
+                            <label for="class-name">Назва класу</label>
+                            <input
+                                type="text"
+                                id="class-name"
+                                placeholder="Наприклад, 10-А"
+                                maxlength="30"
+                                required
+                            >
+                        </div>
+
+                        <div class="class-form-field">
+                            <label for="class-grade">Паралель</label>
+                            <select id="class-grade" required>
+                                <option value="">Оберіть клас</option>
+                                <option value="10">10 клас</option>
+                                <option value="11">11 клас</option>
+                                <option value="12">12 клас</option>
+                            </select>
+                        </div>
+
+                        <div class="class-form-field">
+                            <label for="academic-year">Навчальний рік</label>
+                            <select id="academic-year" required>
+                                <option value="2026/2027">2026/2027</option>
+                                <option value="2027/2028">2027/2028</option>
+                                <option value="2028/2029">2028/2029</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="class-form-footer">
+                        <span id="form-message"></span>
+                        <button type="submit" id="create-class-button">
+                            + Створити клас
+                        </button>
+                    </div>
+
+                </form>
+            </article>
+
+            <article class="classes-panel">
+
+                <div class="classes-panel-heading classes-list-heading">
+                    <div>
+                        <h2>Список класів</h2>
+                        <p>Усі класи, зареєстровані в системі</p>
+                    </div>
+
+                    <button id="refresh-button" class="classes-refresh-button">
+                        ↻ Оновити
+                    </button>
+                </div>
+
+                <div class="classes-search">
+                    <input
+                        type="search"
+                        id="class-search"
+                        placeholder="Пошук за назвою класу..."
+                    >
+
+                    <select id="class-status-filter">
+                        <option value="all">Усі статуси</option>
+                        <option value="active">Активні</option>
+                        <option value="inactive">Неактивні</option>
+                    </select>
+                </div>
+
+                <div id="classes-message" class="classes-message">
+                    Завантаження...
+                </div>
+
+                <div class="classes-table-wrapper">
+                    <table class="classes-table">
+                        <thead>
+                            <tr>
+                                <th>Клас</th>
+                                <th>Паралель</th>
+                                <th>Навчальний рік</th>
+                                <th>Учнів</th>
+                                <th>Статус</th>
+                                <th>Дія</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="classes-table-body"></tbody>
+                    </table>
+                </div>
+
+                <div id="classes-empty" class="classes-empty" hidden>
+                    Класів за вибраними параметрами не знайдено.
+                </div>
+
+                <div class="classes-table-footer">
+                    <span id="classes-results-count">Показано: 0</span>
+                </div>
+
+            </article>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            <span>NMT Testing System</span>
+            <span>Платформа для організації тестування</span>
+        </footer>
+
+    </main>
+</div>
+
+<script type="module" src="../js/admin/classes.js"></script>
+
+</body>
+</html>

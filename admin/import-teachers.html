@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Імпорт учителів | NMT System</title>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/teacher-forms.css">
+</head>
+<body>
+
+<main class="teacher-form-page">
+    <div class="teacher-form-container">
+
+        <a href="users.html" class="back-link">← Повернутися до користувачів</a>
+
+        <div class="teacher-form-heading">
+            <h1>Імпорт учителів з Excel</h1>
+            <p>Масове створення облікових записів учителів</p>
+        </div>
+
+        <section class="form-section import-card">
+            <h2>1. Підготуйте Excel-файл</h2>
+
+            <p class="form-description">
+                Перший рядок таблиці повинен містити такі заголовки:
+            </p>
+
+            <div class="excel-columns">
+                <code>Логін</code>
+                <code>Пароль</code>
+                <code>Прізвище</code>
+                <code>Ім'я</code>
+                <code>По батькові</code>
+                <code>Предмети</code>
+            </div>
+
+            <p class="form-hint">
+                У стовпці «Предмети» вказуйте назви через крапку з комою,
+                наприклад: Математика; Фізика. По батькові можна не заповнювати.
+                Стовпець «Пароль» бажано заздалегідь відформатувати як текст,
+                щоб Excel не видаляв початкові нулі.
+            </p>
+
+            <a class="download-template" href="#" id="download-template">
+                Завантажити шаблон Excel
+            </a>
+        </section>
+
+        <section class="form-section import-card">
+            <h2>2. Завантажте файл</h2>
+
+            <input type="file" id="excel-file" accept=".xlsx,.xls">
+
+            <button type="button" id="preview-button" class="primary-button">
+                Перевірити файл
+            </button>
+
+            <div id="file-message" class="form-message hidden"></div>
+        </section>
+
+        <section id="preview-section" class="form-section import-card hidden">
+            <h2>3. Перевірте дані перед імпортом</h2>
+
+            <div class="import-counters">
+                <div><strong id="total-count">0</strong><span>Усього</span></div>
+                <div><strong id="valid-count">0</strong><span>Коректні</span></div>
+                <div><strong id="error-count">0</strong><span>Помилки</span></div>
+            </div>
+
+            <div class="table-scroll">
+                <table class="preview-table">
+                    <thead>
+                        <tr>
+                            <th>Рядок</th>
+                            <th>Логін</th>
+                            <th>ПІБ</th>
+                            <th>Предмети</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody id="preview-body"></tbody>
+                </table>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="import-button" class="primary-button" disabled>
+                    Імпортувати вчителів
+                </button>
+            </div>
+        </section>
+
+        <section id="progress-section" class="form-section import-card hidden">
+            <h2>4. Результати імпорту</h2>
+
+            <div class="progress-track">
+                <div id="progress-bar"></div>
+            </div>
+
+            <p id="progress-text">Підготовка...</p>
+            <div id="import-results"></div>
+
+            <a href="users.html" class="primary-button" id="back-to-users">
+                Повернутися до користувачів
+            </a>
+        </section>
+
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script type="module" src="../js/admin/import-teachers.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,393 @@
+.users-intro {
+    margin-bottom: 22px;
+}
+
+.users-intro h2 {
+    margin: 0 0 7px;
+    color: #1d304b;
+    font-size: 20px;
+}
+
+.users-intro p {
+    margin: 0;
+    color: #8793a5;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Зведені показники */
+
+.users-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.user-summary-card {
+    padding: 19px 21px;
+    background: #fff;
+    border: 1px solid #e9edf3;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.user-summary-card span {
+    color: #8290a3;
+    font-size: 12px;
+}
+
+.user-summary-card strong {
+    color: #203754;
+    font-size: 25px;
+}
+
+/* Основна панель */
+
+.users-panel {
+    background: #fff;
+    border: 1px solid #e9edf3;
+    border-radius: 10px;
+    padding: 22px;
+}
+
+.users-panel-header {
+    margin-bottom: 22px;
+}
+
+.users-panel-header h2 {
+    margin: 0 0 6px;
+    color: #1d304b;
+    font-size: 17px;
+}
+
+.users-panel-header p {
+    margin: 0;
+    color: #8793a5;
+    font-size: 12px;
+}
+
+/* Фільтри */
+
+.users-filters {
+    display: flex;
+    align-items: flex-end;
+    gap: 13px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.search-field {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-field {
+    width: 165px;
+}
+
+.search-field,
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.search-field label,
+.filter-field label {
+    color: #52647b;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.search-field input,
+.filter-field select {
+    height: 40px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid #dce3ec;
+    border-radius: 7px;
+    background: #fff;
+    color: #33465f;
+    font-size: 12px;
+    outline: none;
+}
+
+.search-field input:focus,
+.filter-field select:focus {
+    border-color: #4978aa;
+    box-shadow: 0 0 0 3px rgba(73,120,170,0.1);
+}
+
+.refresh-button {
+    height: 40px;
+    padding: 0 15px;
+    border: 1px solid #dce3ec;
+    border-radius: 7px;
+    background: #fff;
+    color: #385675;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.refresh-button:hover {
+    background: #f1f5fa;
+}
+
+.refresh-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* Повідомлення */
+
+.users-message {
+    padding: 12px 14px;
+    margin-bottom: 15px;
+    border-radius: 7px;
+    background: #f1f5fa;
+    color: #52647b;
+    font-size: 12px;
+}
+
+.users-message.error {
+    background: #fff0ef;
+    color: #b3433c;
+}
+
+.users-message.success {
+    background: #edf8f1;
+    color: #287b50;
+}
+
+/* Таблиця */
+
+.users-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.users-table th {
+    padding: 13px 12px;
+    background: #f7f9fc;
+    color: #718096;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.users-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #edf0f4;
+    color: #40536c;
+    font-size: 12px;
+}
+
+.users-table tbody tr:hover {
+    background: #fafbfd;
+}
+
+.user-name-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-table-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #e7eff8;
+    color: #285581;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.user-name-cell strong {
+    color: #2c405b;
+    font-size: 12px;
+}
+
+.user-role {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: #edf3fa;
+    color: #385d84;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.user-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+}
+
+.user-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #35a36c;
+}
+
+.user-status.inactive::before {
+    background: #d17b55;
+}
+
+.user-action-button {
+    border: 1px solid #dce3ec;
+    background: #fff;
+    color: #526b88;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.user-action-button:hover {
+    background: #f1f5fa;
+}
+
+.user-action-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.users-empty {
+    padding: 30px 15px;
+    text-align: center;
+    color: #8793a5;
+    font-size: 13px;
+}
+
+.users-table-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 15px;
+    color: #8793a5;
+    font-size: 11px;
+}
+
+/* Адаптивність */
+
+@media (max-width: 1000px) {
+    .users-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .users-panel {
+        padding: 15px;
+    }
+
+    .users-filters {
+        align-items: stretch;
+    }
+
+    .search-field,
+    .filter-field {
+        width: 100%;
+        min-width: 100%;
+    }
+
+    .refresh-button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 450px) {
+    .users-summary {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .user-summary-card {
+        padding: 14px;
+    }
+}
+.users-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.import-link {
+    display: inline-block;
+    padding: 11px 17px;
+    background: #244c7c;
+    color: #fff;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+}
+
+.import-link:hover {
+    background: #193b65;
+}
+
+@media (max-width: 650px) {
+    .users-intro {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* Кнопки керування користувачами */
+
+.users-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.users-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+@media (max-width: 850px) {
+    .users-intro {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .users-actions {
+        width: 100%;
+    }
+}
+
+@media (max-width: 550px) {
+    .users-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .users-actions .import-link {
+        text-align: center;
+    }
+}

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Користувачі | NMT System</title>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/users.css">
+</head>
+
+<body class="dashboard-body">
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">НМТ</div>
+                <div>
+                    <h2>NMT SYSTEM</h2>
+                    <span>Система тестування</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section-title">ГОЛОВНЕ МЕНЮ</div>
+
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link">
+                    <span class="nav-icon">⌂</span>
+                    <span>Головна</span>
+                </a>
+
+                <a href="users.html" class="nav-link active">
+                    <span class="nav-icon">♙</span>
+                    <span>Користувачі</span>
+                </a>
+
+                <a href="classes.html" class="nav-link">
+                    <span class="nav-icon">▤</span>
+                    <span>Класи</span>
+                </a>
+
+                <div class="nav-link disabled">
+                    <span class="nav-icon">▧</span>
+                    <span>Банк тестів</span>
+                    <span class="nav-soon">Згодом</span>
+                </div>
+
+                <div class="nav-link disabled">
+                    <span class="nav-icon">◷</span>
+                    <span>Тестування</span>
+                    <span class="nav-soon">Згодом</span>
+                </div>
+
+                <div class="nav-link disabled">
+                    <span class="nav-icon">▥</span>
+                    <span>Статистика</span>
+                    <span class="nav-soon">Згодом</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-user">
+                    <div class="user-avatar">А</div>
+                    <div class="sidebar-user-info">
+                        <strong id="sidebar-user-name">Завантаження...</strong>
+                        <span>Адміністратор</span>
+                    </div>
+                </div>
+
+                <button id="logout-button" class="logout-button">
+                    <span>↪</span> Вийти із системи
+                </button>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+
+            <header class="dashboard-header">
+                <div>
+                    <div class="breadcrumb">Кабінет / Користувачі</div>
+                    <h1>Керування користувачами</h1>
+                </div>
+
+                <div class="header-user">
+                    <div class="header-user-info">
+                        <strong id="header-user-name">Завантаження...</strong>
+                        <span>Адміністратор системи</span>
+                    </div>
+                    <div class="user-avatar header-avatar">А</div>
+                </div>
+            </header>
+
+
+
+            <section class="users-intro">
+                <div>
+                    <h2>Користувачі системи</h2>
+                    <p>
+                        Перегляд облікових записів учнів, учителів
+                        та адміністраторів.
+                    </p>
+                </div>
+
+                <div class="users-actions">
+                    <a href="add-teacher.html" class="import-link">
+                        + Додати вчителя
+                    </a>
+
+                    <a href="import-teachers.html" class="import-link">
+                        Імпорт учителів з Excel
+                    </a>
+
+                    <a href="import-students.html" class="import-link">
+                        Імпорт учнів з Excel
+                    </a>
+                </div>
+            </section>
+
+
+
+            <section class="users-summary">
+                <article class="user-summary-card">
+                    <span>Усього користувачів</span>
+                    <strong id="total-count">—</strong>
+                </article>
+
+                <article class="user-summary-card">
+                    <span>Учнів</span>
+                    <strong id="students-count">—</strong>
+                </article>
+
+                <article class="user-summary-card">
+                    <span>Учителів</span>
+                    <strong id="teachers-count">—</strong>
+                </article>
+
+                <article class="user-summary-card">
+                    <span>Неактивних</span>
+                    <strong id="inactive-count">—</strong>
+                </article>
+            </section>
+
+            <section class="users-panel">
+
+                <div class="users-panel-header">
+                    <div>
+                        <h2>Список користувачів</h2>
+                        <p>Облікові записи, зареєстровані в системі</p>
+                    </div>
+                </div>
+
+                <div class="users-filters">
+
+                    <div class="search-field">
+                        <label for="search-input">Пошук</label>
+                        <input type="search" id="search-input" placeholder="Ім'я або логін...">
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="role-filter">Роль</label>
+                        <select id="role-filter">
+                            <option value="all">Усі ролі</option>
+                            <option value="student">Учні</option>
+                            <option value="teacher">Учителі</option>
+                            <option value="admin">Адміністратори</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="status-filter">Статус</label>
+                        <select id="status-filter">
+                            <option value="all">Усі статуси</option>
+                            <option value="active">Активні</option>
+                            <option value="inactive">Неактивні</option>
+                        </select>
+                    </div>
+
+                    <button id="refresh-button" class="refresh-button">
+                        ↻ Оновити
+                    </button>
+
+                </div>
+
+                <div id="users-message" class="users-message">
+                    Завантаження користувачів...
+                </div>
+
+                <div class="users-table-wrapper">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>Користувач</th>
+                                <th>Логін</th>
+                                <th>Роль</th>
+                                <th>Клас</th>
+                                <th>Статус</th>
+                                <th>Дія</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="users-table-body">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="users-empty" class="users-empty" hidden>
+                    Користувачів за вибраними параметрами не знайдено.
+                </div>
+
+                <div class="users-table-footer">
+                    <span id="results-count">Показано: 0</span>
+                </div>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                <span>NMT Testing System</span>
+                <span>Платформа для організації тестування</span>
+            </footer>
+
+        </main>
+    </div>
+
+    <script type="module" src="../js/admin/users.js"></script>
+</body>
+
+</html>

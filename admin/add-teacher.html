@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Додавання вчителя | NMT System</title>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/import-students.css">
+    <link rel="stylesheet" href="../css/teacher-forms.css">
+</head>
+<body>
+
+<main class="teacher-form-page">
+    <div class="teacher-form-container">
+
+        <a href="users.html" class="back-link">← Повернутися до користувачів</a>
+
+        <div class="teacher-form-heading">
+            <h1>Додавання вчителя</h1>
+            <p>Створення нового облікового запису в системі</p>
+        </div>
+
+        <form id="teacher-form" class="teacher-form">
+
+            <div class="form-section">
+                <h2>Особисті дані</h2>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="surname">Прізвище *</label>
+                        <input type="text" id="surname" required maxlength="60"
+                               placeholder="Наприклад, Петренко">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="first-name">Ім'я *</label>
+                        <input type="text" id="first-name" required maxlength="60"
+                               placeholder="Наприклад, Олена">
+                    </div>
+
+                    <div class="form-field full-width">
+                        <label for="patronymic">По батькові</label>
+                        <input type="text" id="patronymic" maxlength="60"
+                               placeholder="По батькові">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Облікові дані</h2>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="username">Логін *</label>
+                        <input type="text" id="username" required minlength="3"
+                               maxlength="30" autocomplete="off"
+                               placeholder="Наприклад, teacher01">
+                        <small>Латинські літери, цифри, крапка, дефіс або підкреслення.</small>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="password">Пароль *</label>
+                        <input type="password" id="password" required minlength="6"
+                               autocomplete="new-password"
+                               placeholder="Мінімум 6 символів">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Предмети викладання</h2>
+                <p class="form-description">Оберіть один або декілька предметів.</p>
+
+                <div class="subjects-grid">
+                    <label><input type="checkbox" name="subjects" value="Українська мова"> Українська мова</label>
+                    <label><input type="checkbox" name="subjects" value="Українська література"> Українська література</label>
+                    <label><input type="checkbox" name="subjects" value="Математика"> Математика</label>
+                    <label><input type="checkbox" name="subjects" value="Історія України"> Історія України</label>
+                    <label><input type="checkbox" name="subjects" value="Англійська мова"> Англійська мова</label>
+                    <label><input type="checkbox" name="subjects" value="Біологія"> Біологія</label>
+                    <label><input type="checkbox" name="subjects" value="Географія"> Географія</label>
+                    <label><input type="checkbox" name="subjects" value="Фізика"> Фізика</label>
+                    <label><input type="checkbox" name="subjects" value="Хімія"> Хімія</label>
+                </div>
+            </div>
+
+            <div id="form-message" class="form-message hidden"></div>
+
+            <div class="form-actions">
+                <a href="users.html" class="secondary-button">Скасувати</a>
+                <button type="submit" id="submit-button" class="primary-button">
+                    Створити обліковий запис
+                </button>
+            </div>
+
+        </form>
+    </div>
+</main>
+
+<script type="module" src="../js/admin/add-teacher.js"></script>
+</body>
+</html>

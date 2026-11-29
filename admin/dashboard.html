@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кабінет адміністратора | НМТ</title>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body class="dashboard-body">
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">НМТ</div>
+                <div>
+                    <h2>NMT SYSTEM</h2>
+                    <span>Система тестування</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section-title">ГОЛОВНЕ МЕНЮ</div>
+
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link active">
+                    <span class="nav-icon">⌂</span>
+                    <span>Головна</span>
+                </a>
+
+                <a href="users.html" class="nav-link">
+                    <span class="nav-icon">♙</span>
+                     <span>Користувачі</span>
+                </a>
+
+                <a href="classes.html" class="nav-link">
+    <span class="nav-icon">▤</span>
+    <span>Класи</span>
+</a>
+
+                <div class="nav-link disabled">
+                    <span class="nav-icon">▧</span>
+                    <span>Банк тестів</span>
+                    <span class="nav-soon">Згодом</span>
+                </div>
+
+                <div class="nav-link disabled">
+                    <span class="nav-icon">◷</span>
+                    <span>Тестування</span>
+                    <span class="nav-soon">Згодом</span>
+                </div>
+
+                <div class="nav-link disabled">
+                    <span class="nav-icon">▥</span>
+                    <span>Статистика</span>
+                    <span class="nav-soon">Згодом</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-user">
+                    <div class="user-avatar">А</div>
+                    <div class="sidebar-user-info">
+                        <strong id="sidebar-user-name">Завантаження...</strong>
+                        <span>Адміністратор</span>
+                    </div>
+                </div>
+
+                <button id="logout-button" class="logout-button">
+                    <span>↪</span> Вийти із системи
+                </button>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+
+            <header class="dashboard-header">
+                <div>
+                    <div class="breadcrumb">Кабінет / Головна</div>
+                    <h1>Панель адміністратора</h1>
+                </div>
+
+                <div class="header-user">
+                    <div class="header-user-info">
+                        <strong id="header-user-name">Завантаження...</strong>
+                        <span>Адміністратор системи</span>
+                    </div>
+                    <div class="user-avatar header-avatar">А</div>
+                </div>
+            </header>
+
+            <section class="welcome-section">
+                <div>
+                    <span class="welcome-label">АДМІНІСТРУВАННЯ СИСТЕМИ</span>
+                    <h2>Вітаємо, <span id="welcome-name">Адміністратор</span>!</h2>
+                    <p>
+                        Тут ви можете керувати користувачами, класами,
+                        тестами та організовувати тестування.
+                    </p>
+                </div>
+
+                <div class="welcome-decoration">НМТ</div>
+            </section>
+
+            <section class="section-heading">
+                <div>
+                    <h2>Огляд системи</h2>
+                    <p>Основні показники роботи платформи</p>
+                </div>
+            </section>
+
+            <section class="stats-grid">
+                <article class="stat-card">
+                    <div class="stat-icon blue">♙</div>
+                    <div class="stat-content">
+                        <span>Користувачі</span>
+                        <strong>—</strong>
+                        <small>Учні та вчителі</small>
+                    </div>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon purple">▤</div>
+                    <div class="stat-content">
+                        <span>Класи</span>
+                        <strong>—</strong>
+                        <small>Створені класи</small>
+                    </div>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon orange">▧</div>
+                    <div class="stat-content">
+                        <span>Тести</span>
+                        <strong>—</strong>
+                        <small>Банк тестових завдань</small>
+                    </div>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">◷</div>
+                    <div class="stat-content">
+                        <span>Тестування</span>
+                        <strong>—</strong>
+                        <small>Проведені тестування</small>
+                    </div>
+                </article>
+            </section>
+
+            <section class="dashboard-bottom-grid">
+
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Швидкий доступ</h2>
+                            <p>Основні інструменти адміністратора</p>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <div class="quick-action">
+                            <span class="quick-action-icon">♙</span>
+                            <div>
+                                <strong>Користувачі</strong>
+                                <p>Облікові записи учнів і вчителів</p>
+                            </div>
+                        </div>
+
+                        <div class="quick-action">
+                            <span class="quick-action-icon">▤</span>
+                            <div>
+                                <strong>Класи</strong>
+                                <p>Створення класів та списки учнів</p>
+                            </div>
+                        </div>
+
+                        <div class="quick-action">
+                            <span class="quick-action-icon">◷</span>
+                            <div>
+                                <strong>Тестування</strong>
+                                <p>Формування та запуск НМТ</p>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="dashboard-panel system-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Стан системи</h2>
+                            <p>Інформація про платформу</p>
+                        </div>
+                    </div>
+
+                    <div class="system-status">
+                        <span class="status-indicator"></span>
+                        <div>
+                            <strong>Авторизація активна</strong>
+                            <p>Ви увійшли як адміністратор</p>
+                        </div>
+                    </div>
+
+                    <div class="system-info">
+                        <span>Платформа</span>
+                        <strong>NMT Testing System</strong>
+                    </div>
+
+                    <div class="system-info">
+                        <span>Версія</span>
+                        <strong>0.1.0</strong>
+                    </div>
+                </article>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                <span>NMT Testing System</span>
+                <span>Платформа для організації тестування</span>
+            </footer>
+
+        </main>
+    </div>
+
+    <script type="module" src="../js/admin/dashboard.js"></script>
+</body>
+</html>

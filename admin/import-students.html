@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Імпорт учнів | Система тестування</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/import-students.css">
+</head>
+<body>
+
+    <div class="import-page">
+
+        <header class="import-header">
+            <div>
+                <a href="users.html" class="back-link">← До користувачів</a>
+                <h1>Імпорт учнів з Excel</h1>
+                <p>Масове створення облікових записів учнів</p>
+            </div>
+        </header>
+
+        <main class="import-content">
+
+            <section class="import-card">
+                <div class="section-heading">
+                    <h2>1. Оберіть клас</h2>
+                    <p>Учні з файлу будуть автоматично зараховані до обраного класу.</p>
+                </div>
+
+                <select id="class-select" class="form-control">
+                    <option value="">Завантаження класів...</option>
+                </select>
+
+                <div id="class-message" class="message"></div>
+            </section>
+
+            <section class="import-card">
+                <div class="section-heading">
+                    <h2>2. Завантажте Excel-файл</h2>
+                    <p>Підтримуються файли XLSX та XLS.</p>
+                </div>
+
+                <div class="file-upload">
+                    <input
+                        type="file"
+                        id="excel-file"
+                        accept=".xlsx,.xls"
+                    >
+                    <label for="excel-file" class="file-label">
+                        <span class="file-icon">📄</span>
+                        <strong>Оберіть Excel-файл</strong>
+                        <span>Натисніть, щоб вибрати файл із комп'ютера</span>
+                    </label>
+                </div>
+
+                <div id="file-info" class="file-info"></div>
+
+                <div class="template-info">
+                    <strong>Формат Excel-файлу</strong>
+                    <p>Перший рядок має містити заголовки стовпців:</p>
+
+                    <div class="table-scroll">
+                        <table class="template-table">
+                            <thead>
+                                <tr>
+                                    <th>Логін</th>
+                                    <th>Пароль</th>
+                                    <th>Прізвище</th>
+                                    <th>Ім'я</th>
+                                    <th>По батькові</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>ivan.petrenko</td>
+                                    <td>Pass123456</td>
+                                    <td>Петренко</td>
+                                    <td>Іван</td>
+                                    <td>Олександрович</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="hint">
+                        Стовпець «По батькові» необов'язковий.
+                        Також можна використовувати один стовпець «ПІБ»
+                        замість трьох стовпців з іменем.
+                    </p>
+                </div>
+
+                <button id="preview-button" class="btn-primary" disabled>
+                    Перевірити файл
+                </button>
+            </section>
+
+            <section id="preview-section" class="import-card hidden">
+                <div class="section-heading">
+                    <h2>3. Перевірка даних</h2>
+                    <p>Перегляньте записи перед створенням облікових записів.</p>
+                </div>
+
+                <div class="summary-cards">
+                    <div class="summary-item">
+                        <span>Усього рядків</span>
+                        <strong id="total-count">0</strong>
+                    </div>
+
+                    <div class="summary-item success">
+                        <span>Готові до імпорту</span>
+                        <strong id="valid-count">0</strong>
+                    </div>
+
+                    <div class="summary-item error">
+                        <span>Помилки</span>
+                        <strong id="error-count">0</strong>
+                    </div>
+                </div>
+
+                <div class="table-scroll">
+                    <table class="preview-table">
+                        <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>Логін</th>
+                                <th>ПІБ</th>
+                                <th>Пароль</th>
+                                <th>Статус</th>
+                            </tr>
+                        </thead>
+                        <tbody id="preview-body"></tbody>
+                    </table>
+                </div>
+
+                <div id="preview-message" class="message"></div>
+
+                <div class="import-actions">
+                    <button id="cancel-button" class="btn-secondary">
+                        Скасувати
+                    </button>
+
+                    <button id="import-button" class="btn-primary" disabled>
+                        Імпортувати учнів
+                    </button>
+                </div>
+            </section>
+
+            <section id="progress-section" class="import-card hidden">
+                <h2>4. Виконується імпорт</h2>
+
+                <div class="progress-track">
+                    <div id="progress-bar" class="progress-bar"></div>
+                </div>
+
+                <p id="progress-text">Підготовка...</p>
+                <div id="import-results"></div>
+
+                <a href="users.html" class="btn-primary result-link hidden" id="back-to-users">
+                    Перейти до користувачів
+                </a>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Бібліотека для читання Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <script type="module" src="../js/admin/import-students.js"></script>
+
+</body>
+</html>
