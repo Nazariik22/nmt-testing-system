@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мої тести | NMT System</title>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/tests.css">
+    <link rel="stylesheet" href="../css/teacher.css">
+</head>
+
+<body>
+
+    <div class="teacher-layout">
+
+        <aside class="teacher-sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-icon">НМТ</div>
+                <div>
+                    <h2>NMT System</h2>
+                    <span>Освітня платформа</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <a href="dashboard.html" class="nav-link">
+                    <span class="nav-icon">⌂</span>
+                    Головна
+                </a>
+
+                <a href="dashboard.html#subjects-section" class="nav-link">
+                    <span class="nav-icon">▦</span>
+                    Мої предмети
+                </a>
+
+                <a href="tests.html" class="nav-link active">
+                    <span class="nav-icon">▤</span>
+                    Мої тести
+                </a>
+
+                <a href="dashboard.html#profile-section" class="nav-link">
+                    <span class="nav-icon">◉</span>
+                    Мій профіль
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-user">
+                    <div class="user-avatar" id="sidebar-avatar">В</div>
+
+                    <div class="sidebar-user-info">
+                        <strong id="sidebar-name">Завантаження...</strong>
+                        <span>Учитель</span>
+                    </div>
+                </div>
+
+                <button class="logout-button" id="logout-button">
+                    <span>↪</span>
+                    Вийти із системи
+                </button>
+
+            </div>
+
+        </aside>
+
+        <main class="teacher-main">
+
+            <header class="teacher-header">
+
+                <div>
+                    <h1>Мої тести</h1>
+                    <p>Створення та керування власними тестовими матеріалами</p>
+                </div>
+
+                <div class="header-user">
+                    <div class="user-avatar" id="header-avatar">В</div>
+                </div>
+
+            </header>
+
+            <section class="teacher-tests-intro">
+
+                <div>
+                    <span class="teacher-tests-label">ТЕСТОВІ МАТЕРІАЛИ</span>
+                    <h2>Особистий банк тестів</h2>
+                    <p>
+                        Тут зберігаються створені вами тестові матеріали.
+                        Ви можете створювати нові тести та працювати зі своїми чернетками.
+                    </p>
+                </div>
+
+                <button id="createTestBtn" class="teacher-create-btn">
+                    <span>＋</span>
+                    Створити тест
+                </button>
+
+            </section>
+
+            <section class="teacher-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Список тестів</h2>
+                        <p>Тестові матеріали, створені вами</p>
+                    </div>
+                </div>
+
+                <div class="teacher-tests-filters">
+
+                    <div class="teacher-test-search">
+                        <span>⌕</span>
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Пошук за назвою тесту..."
+                        >
+                    </div>
+
+                    <select id="subjectFilter">
+                        <option value="">Усі мої предмети</option>
+                    </select>
+
+                    <select id="statusFilter">
+                        <option value="">Усі статуси</option>
+                        <option value="draft">Чернетки</option>
+                        <option value="published">Опубліковані</option>
+                    </select>
+
+                </div>
+
+                <div class="teacher-tests-summary">
+                    <span id="testsCount">Завантаження тестів...</span>
+                </div>
+
+                <div id="testsContainer" class="tests-container">
+
+                    <div class="tests-empty">
+                        Завантаження тестів...
+                    </div>
+
+                </div>
+
+            </section>
+
+            <footer class="teacher-footer">
+                NMT System · Освітня платформа
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script type="module" src="../js/teacher/tests.js"></script>
+
+</body>
+</html>

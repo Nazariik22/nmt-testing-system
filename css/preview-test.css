@@ -1,0 +1,612 @@
+
+/* =====================================================
+   NMT SYSTEM — ПОПЕРЕДНІЙ ПЕРЕГЛЯД ТЕСТУ
+===================================================== */
+
+.preview-body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f4f6fa;
+    color: #243247;
+    font-family: Arial, sans-serif;
+}
+
+.preview-layout {
+    min-height: 100vh;
+}
+
+/* Верхня панель */
+
+.preview-header {
+    min-height: 76px;
+    padding: 0 5%;
+    background: #142b49;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.preview-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #ffffff;
+}
+
+.preview-brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #315d91;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.preview-brand h2 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.preview-brand span {
+    display: block;
+    margin-top: 4px;
+    color: #bdcce0;
+    font-size: 11px;
+}
+
+.preview-back-btn {
+    padding: 10px 15px;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 7px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.preview-back-btn:hover {
+    background: rgba(255,255,255,0.12);
+}
+
+/* Основна частина */
+
+.preview-main {
+    width: min(1100px, 92%);
+    margin: 0 auto;
+    padding: 35px 0 25px;
+}
+
+.preview-page-heading {
+    margin-bottom: 25px;
+}
+
+.preview-label {
+    color: #3978d6;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.preview-page-heading h1 {
+    margin: 9px 0;
+    color: #142b49;
+    font-size: 28px;
+}
+
+.preview-page-heading p {
+    margin: 0;
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Перемикач режиму */
+
+.preview-mode-panel {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 18px 22px;
+    margin-bottom: 22px;
+    background: #ffffff;
+    border: 1px solid #e4eaf2;
+    border-radius: 10px;
+}
+
+.preview-mode-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 220px;
+}
+
+.preview-mode-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf2ff;
+    color: #315d91;
+    border-radius: 9px;
+    font-size: 20px;
+}
+
+.preview-mode-info strong {
+    display: block;
+    color: #243247;
+    font-size: 14px;
+}
+
+.preview-mode-info p {
+    margin: 5px 0 0;
+    color: #718096;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.preview-switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 25px;
+    flex-shrink: 0;
+}
+
+.preview-switch input {
+    width: 0;
+    height: 0;
+    opacity: 0;
+}
+
+.preview-switch-slider {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    background: #cbd5e1;
+    border-radius: 30px;
+    transition: 0.25s;
+}
+
+.preview-switch-slider::before {
+    content: "";
+    position: absolute;
+    width: 19px;
+    height: 19px;
+    left: 3px;
+    top: 3px;
+    background: #ffffff;
+    border-radius: 50%;
+    transition: 0.25s;
+}
+
+.preview-switch input:checked + .preview-switch-slider {
+    background: #315d91;
+}
+
+.preview-switch input:checked + .preview-switch-slider::before {
+    transform: translateX(21px);
+}
+
+.preview-switch input:focus-visible + .preview-switch-slider {
+    outline: 3px solid rgba(49, 93, 145, 0.25);
+}
+
+.preview-switch-label {
+    color: #315d91;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Інформація про тест */
+
+.preview-test-info {
+    padding: 25px 28px;
+    margin-bottom: 30px;
+    background: #ffffff;
+    border: 1px solid #e4eaf2;
+    border-radius: 10px;
+}
+
+.preview-test-subject {
+    display: inline-block;
+    padding: 6px 11px;
+    margin-bottom: 13px;
+    background: #eaf2ff;
+    color: #315d91;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.preview-test-info h2 {
+    margin: 0 0 10px;
+    color: #142b49;
+    font-size: 22px;
+    overflow-wrap: anywhere;
+}
+
+.preview-test-info > p {
+    margin: 0;
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+.preview-test-meta {
+    display: flex;
+    gap: 35px;
+    flex-wrap: wrap;
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px solid #edf0f5;
+}
+
+.preview-test-meta div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.preview-test-meta span {
+    color: #8491a3;
+    font-size: 10px;
+}
+
+.preview-test-meta strong {
+    color: #243247;
+    font-size: 14px;
+}
+
+/* Заголовок завдань */
+
+.preview-questions-section {
+    margin-top: 30px;
+}
+
+.preview-section-heading {
+    margin-bottom: 20px;
+}
+
+.preview-section-heading h2 {
+    margin: 0;
+    color: #142b49;
+    font-size: 21px;
+}
+
+.preview-section-heading p {
+    margin: 7px 0 0;
+    color: #8491a3;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Картка завдання */
+
+.preview-question-card {
+    padding: 23px 25px;
+    margin-bottom: 17px;
+    background: #ffffff;
+    border: 1px solid #e4eaf2;
+    border-radius: 10px;
+}
+
+.preview-question-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-bottom: 15px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.preview-question-number {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.preview-number-badge {
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf2ff;
+    color: #315d91;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.preview-question-number h3 {
+    margin: 0;
+    color: #243247;
+    font-size: 14px;
+}
+
+.preview-question-type {
+    color: #8491a3;
+    font-size: 10px;
+    text-align: right;
+}
+
+.preview-question-prompt {
+    margin-bottom: 18px;
+    color: #243247;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.preview-question-images {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.preview-question-images img {
+    display: block;
+    max-width: 100%;
+    max-height: 450px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border: 1px solid #e8edf3;
+    border-radius: 8px;
+}
+
+/* Варіанти відповідей */
+
+.preview-answer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 15px;
+}
+
+.preview-answer-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #e8edf3;
+    border-radius: 7px;
+    color: #334155;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.preview-answer-letter {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8edf3;
+    color: #315d91;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.preview-answer-item.is-correct {
+    background: #ecfdf5;
+    border-color: #a7e8c5;
+}
+
+.preview-answer-item.is-correct .preview-answer-letter {
+    background: #047857;
+    color: #ffffff;
+}
+
+/* Правильна відповідь */
+
+.preview-correct-answer {
+    padding: 13px 15px;
+    margin-top: 15px;
+    background: #ecfdf5;
+    border: 1px solid #a7e8c5;
+    border-radius: 7px;
+    color: #047857;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.preview-correct-answer strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+/* Відповідності */
+
+.preview-matching-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 15px;
+}
+
+.preview-matching-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 35px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+}
+
+.preview-matching-item {
+    padding: 11px 13px;
+    background: #f8fafc;
+    border: 1px solid #e8edf3;
+    border-radius: 7px;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.preview-matching-arrow {
+    text-align: center;
+    color: #8491a3;
+}
+
+/* Групи */
+
+.preview-group-block {
+    padding: 15px;
+    margin-top: 15px;
+    background: #f8fafc;
+    border: 1px solid #e8edf3;
+    border-radius: 8px;
+}
+
+.preview-group-block h4 {
+    margin: 0 0 12px;
+    color: #315d91;
+    font-size: 13px;
+}
+
+/* Повідомлення */
+
+.preview-message {
+    padding: 13px 16px;
+    margin: 15px 0;
+    background: #fff7e8;
+    border: 1px solid #f5d9a8;
+    border-radius: 8px;
+    color: #a16207;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Порожній стан */
+
+.preview-empty {
+    padding: 45px 20px;
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.preview-empty-icon {
+    color: #315d91;
+    font-size: 32px;
+}
+
+.preview-empty h3 {
+    margin: 12px 0 7px;
+    color: #243247;
+    font-size: 16px;
+}
+
+.preview-empty p {
+    margin: 0;
+    color: #8491a3;
+    font-size: 12px;
+}
+
+/* Нижня панель */
+
+.preview-bottom-actions {
+    display: flex;
+    justify-content: flex-start;
+    padding: 25px 0;
+    margin-top: 20px;
+    border-top: 1px solid #e4eaf2;
+}
+
+.preview-bottom-back {
+    color: #315d91;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.preview-bottom-back:hover {
+    text-decoration: underline;
+}
+
+/* Footer */
+
+.preview-footer {
+    padding: 20px 0;
+    border-top: 1px solid #e4eaf2;
+    color: #9aa6b5;
+    font-size: 10px;
+    text-align: center;
+}
+
+/* Адаптивність */
+
+@media (max-width: 650px) {
+
+    .preview-header {
+        padding: 15px 4%;
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .preview-back-btn {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+    }
+
+    .preview-main {
+        width: 92%;
+        padding-top: 25px;
+    }
+
+    .preview-page-heading h1 {
+        font-size: 23px;
+    }
+
+    .preview-mode-panel {
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .preview-switch-label {
+        width: 100%;
+    }
+
+    .preview-test-info {
+        padding: 20px;
+    }
+
+    .preview-test-info h2 {
+        font-size: 19px;
+    }
+
+    .preview-question-card {
+        padding: 17px;
+    }
+
+    .preview-question-header {
+        align-items: flex-start;
+    }
+
+    .preview-matching-row {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+
+    .preview-matching-arrow {
+        transform: rotate(90deg);
+    }
+}

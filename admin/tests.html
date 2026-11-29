@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Банк тестів | НМТ</title>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/tests.css">
+</head>
+
+<body class="dashboard-body">
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-logo">НМТ</div>
+                <div>
+                    <h2>NMT SYSTEM</h2>
+                    <span>Система тестування</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section-title">ГОЛОВНЕ МЕНЮ</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="dashboard.html" class="nav-link">
+                    <span class="nav-icon">⌂</span>
+                    <span>Головна</span>
+                </a>
+
+                <a href="users.html" class="nav-link">
+                    <span class="nav-icon">♙</span>
+                    <span>Користувачі</span>
+                </a>
+
+                <a href="classes.html" class="nav-link">
+                    <span class="nav-icon">▤</span>
+                    <span>Класи</span>
+                </a>
+
+                <a href="tests.html" class="nav-link active">
+                    <span class="nav-icon">▧</span>
+                    <span>Банк тестів</span>
+                </a>
+
+                <div class="nav-link disabled">
+                    <span class="nav-icon">◷</span>
+                    <span>Тестування</span>
+                    <span class="nav-soon">Згодом</span>
+                </div>
+
+                <div class="nav-link disabled">
+                    <span class="nav-icon">▥</span>
+                    <span>Статистика</span>
+                    <span class="nav-soon">Згодом</span>
+                </div>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-user">
+                    <div class="user-avatar">А</div>
+
+                    <div class="sidebar-user-info">
+                        <strong>Адміністратор</strong>
+                        <span>Адміністратор системи</span>
+                    </div>
+                </div>
+
+                <button id="logoutBtn" class="logout-button">
+                    <span>↪</span> Вийти із системи
+                </button>
+
+            </div>
+
+        </aside>
+
+        <main class="dashboard-main">
+
+            <header class="dashboard-header">
+
+                <div>
+                    <div class="breadcrumb">Кабінет / Банк тестів</div>
+                    <h1>Банк тестів</h1>
+                </div>
+
+                <div class="header-user">
+                    <div class="header-user-info">
+                        <strong>Адміністратор</strong>
+                        <span>Адміністратор системи</span>
+                    </div>
+
+                    <div class="user-avatar header-avatar">А</div>
+                </div>
+
+            </header>
+
+            <section class="tests-intro">
+
+                <div class="tests-intro-text">
+                    <h2>Керування тестами</h2>
+                    <p>
+                        Створюйте, переглядайте та редагуйте тестові матеріали
+                        для організації пробного НМТ.
+                    </p>
+                </div>
+
+                <button id="createTestBtn" class="create-test-btn">
+                    <span>＋</span>
+                    Створити тест
+                </button>
+
+            </section>
+
+            <section class="tests-toolbar">
+
+                <div class="tests-toolbar-heading">
+                    <h2>Усі тести</h2>
+                    <p>Перегляд і керування тестовими матеріалами</p>
+                </div>
+
+                <div class="tests-filters">
+
+                    <div class="filter-search">
+                        <span>⌕</span>
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Пошук за назвою або предметом..."
+                        >
+                    </div>
+
+                    <select id="subjectFilter">
+                        <option value="">Усі предмети</option>
+                        <option value="Українська мова">Українська мова</option>
+                        <option value="Математика">Математика</option>
+                        <option value="Історія України">Історія України</option>
+                        <option value="Англійська мова">Англійська мова</option>
+                        <option value="Біологія">Біологія</option>
+                        <option value="Географія">Географія</option>
+                        <option value="Фізика">Фізика</option>
+                        <option value="Хімія">Хімія</option>
+                    </select>
+
+                    <select id="statusFilter">
+                        <option value="">Усі статуси</option>
+                        <option value="draft">Чернетки</option>
+                        <option value="published">Опубліковані</option>
+                    </select>
+
+                </div>
+
+            </section>
+
+            <section class="tests-section">
+
+                <div id="testsContainer" class="tests-container">
+
+                    <div class="tests-empty">
+                        Завантаження тестів...
+                    </div>
+
+                </div>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                <span>NMT Testing System</span>
+                <span>Платформа для організації тестування</span>
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script type="module" src="../js/admin/tests.js"></script>
+
+</body>
+</html>

@@ -571,3 +571,265 @@
         text-align: left;
     }
 }
+
+/* =================================
+   БАНК ТЕСТІВ УЧИТЕЛЯ
+================================= */
+
+.teacher-tests-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    padding: 27px 30px;
+    margin-bottom: 27px;
+    background: #fff;
+    border: 1px solid #e8edf3;
+    border-radius: 10px;
+}
+
+.teacher-tests-intro > div {
+    max-width: 620px;
+}
+
+.teacher-tests-label {
+    color: #6683a5;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+.teacher-tests-intro h2 {
+    margin: 10px 0 8px;
+    color: #243b57;
+    font-size: 20px;
+}
+
+.teacher-tests-intro p {
+    margin: 0;
+    color: #8491a2;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.teacher-create-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #315d91;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.teacher-create-btn:hover {
+    background: #24466f;
+}
+
+.teacher-create-btn span {
+    font-size: 19px;
+    line-height: 1;
+}
+
+.teacher-create-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Фільтри */
+
+.teacher-tests-filters {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) 220px 180px;
+    gap: 12px;
+    padding: 19px;
+    background: #fff;
+    border: 1px solid #e8edf3;
+    border-radius: 10px;
+}
+
+.teacher-test-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 43px;
+    padding: 0 13px;
+    border: 1px solid #dce2ea;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.teacher-test-search span {
+    color: #8491a2;
+    font-size: 22px;
+}
+
+.teacher-test-search input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #30445e;
+    font-size: 13px;
+}
+
+.teacher-test-search input::placeholder {
+    color: #a0aab8;
+}
+
+.teacher-tests-filters select {
+    width: 100%;
+    min-width: 0;
+    height: 43px;
+    padding: 0 12px;
+    border: 1px solid #dce2ea;
+    border-radius: 8px;
+    outline: none;
+    background: #fff;
+    color: #30445e;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.teacher-test-search:focus-within,
+.teacher-tests-filters select:focus {
+    border-color: #315d91;
+    box-shadow: 0 0 0 3px rgba(49, 93, 145, 0.1);
+}
+
+/* Кількість тестів */
+
+.teacher-tests-summary {
+    margin: 17px 2px 12px;
+    color: #8491a2;
+    font-size: 11px;
+}
+
+/* Картки тестів */
+
+.teacher-main .tests-container {
+    margin-top: 0;
+    gap: 12px;
+}
+
+.teacher-main .test-card {
+    padding: 19px 21px;
+    border-radius: 10px;
+}
+
+.teacher-main .test-card-info h3 {
+    color: #30445e;
+    font-size: 14px;
+}
+
+.teacher-main .test-card-meta {
+    font-size: 11px;
+}
+
+.teacher-main .test-card-actions {
+    gap: 8px;
+}
+
+.teacher-main .test-action-btn {
+    padding: 9px 13px;
+    font-size: 11px;
+}
+
+.teacher-main .test-action-btn.primary {
+    background: #315d91;
+    border-color: #315d91;
+}
+
+.teacher-main .test-action-btn.primary:hover {
+    background: #24466f;
+    border-color: #24466f;
+}
+
+.teacher-main .test-status {
+    font-size: 10px;
+}
+
+.teacher-main .tests-empty {
+    padding: 38px 20px;
+    border-radius: 10px;
+}
+
+/* Адаптивність */
+
+@media (max-width: 1100px) {
+    .teacher-tests-filters {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .teacher-test-search {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 700px) {
+    .teacher-tests-intro {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 22px;
+    }
+
+    .teacher-create-btn {
+        width: 100%;
+    }
+
+    .teacher-tests-filters {
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+
+    .teacher-test-search {
+        grid-column: auto;
+    }
+
+    .teacher-main .test-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .teacher-main .test-card-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+}
+/* Перехід до банку тестів */
+
+.teacher-tests-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 11px 16px;
+    border: 1px solid #cbd8e7;
+    border-radius: 8px;
+    background: #fff;
+    color: #315d91;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: 0.2s;
+}
+
+.teacher-tests-link:hover {
+    background: #edf3fa;
+    border-color: #315d91;
+}
+
+.teacher-tests-link span {
+    font-size: 17px;
+    line-height: 1;
+}

@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Попередній перегляд тесту | NMT System</title>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/teacher.css">
+    <link rel="stylesheet" href="../css/preview-test.css">
+</head>
+
+<body class="preview-body">
+
+    <div class="preview-layout">
+
+        <!-- Верхня панель -->
+        <header class="preview-header">
+
+            <div class="preview-brand">
+                <div class="preview-brand-icon">N</div>
+
+                <div>
+                    <h2>NMT System</h2>
+                    <span>Попередній перегляд тесту</span>
+                </div>
+            </div>
+
+            <a href="create-test.html" class="preview-back-btn">
+                ← Повернутися до редактора
+            </a>
+
+        </header>
+
+
+        <main class="preview-main">
+
+            <!-- Заголовок сторінки -->
+            <section class="preview-page-heading">
+
+                <div>
+                    <span class="preview-label">ПОПЕРЕДНІЙ ПЕРЕГЛЯД</span>
+
+                    <h1>Перегляд тесту</h1>
+
+                    <p>
+                        Перевірте, як тест виглядатиме для учнів та учениць.
+                    </p>
+                </div>
+
+            </section>
+
+
+            <!-- Перемикання режиму -->
+            <section class="preview-mode-panel">
+
+                <div class="preview-mode-info">
+
+                    <div class="preview-mode-icon">◉</div>
+
+                    <div>
+                        <strong id="previewModeTitle">
+                            Перегляд учнем
+                        </strong>
+
+                        <p id="previewModeDescription">
+                            Правильні відповіді приховано. Вигляд тесту для учнів та учениць.
+                        </p>
+                    </div>
+
+                </div>
+
+                <label class="preview-switch">
+
+                    <input
+                        type="checkbox"
+                        id="showAnswersToggle"
+                    >
+
+                    <span class="preview-switch-slider"></span>
+
+                </label>
+
+                <span class="preview-switch-label">
+                    Показати правильні відповіді
+                </span>
+
+            </section>
+
+
+            <!-- Інформація про тест -->
+            <section class="preview-test-info">
+
+                <div class="preview-test-subject" id="previewSubject">
+                    Предмет
+                </div>
+
+                <h2 id="previewTitle">
+                    Назва тесту
+                </h2>
+
+                <p id="previewDescription">
+                    Опис тесту
+                </p>
+
+                <div class="preview-test-meta">
+
+                    <div>
+                        <span>Кількість завдань</span>
+                        <strong id="previewQuestionCount">0</strong>
+                    </div>
+
+                    <div>
+                        <span>Режим перегляду</span>
+                        <strong id="previewModeLabel">Учень</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Повідомлення -->
+            <div
+                class="preview-message"
+                id="previewMessage"
+                hidden
+            ></div>
+
+
+            <!-- Список завдань -->
+            <section class="preview-questions-section">
+
+                <div class="preview-section-heading">
+
+                    <div>
+                        <h2>Завдання тесту</h2>
+
+                        <p>
+                            Перегляньте формулювання та відображення кожного завдання.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="preview-empty"
+                    id="previewEmpty"
+                    hidden
+                >
+                    <div class="preview-empty-icon">▤</div>
+
+                    <h3>Немає завдань для перегляду</h3>
+
+                    <p>
+                        Поверніться до редактора та заповніть тест.
+                    </p>
+                </div>
+
+
+                <div
+                    class="preview-questions"
+                    id="previewQuestions"
+                ></div>
+
+            </section>
+
+
+            <!-- Нижня панель -->
+            <div class="preview-bottom-actions">
+
+                <a href="create-test.html" class="preview-bottom-back">
+                    ← Повернутися до редактора
+                </a>
+
+            </div>
+
+
+            <footer class="preview-footer">
+                NMT Testing System · Система підготовки до НМТ
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <script type="module" src="../js/tests/preview-test.js"></script>
+
+</body>
+</html>
