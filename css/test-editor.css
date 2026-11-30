@@ -1150,3 +1150,132 @@
         order: 3;
     }
 }
+
+/* =========================================
+   EXCEL IMPORT
+========================================= */
+
+.editor-import-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 22px;
+}
+
+.editor-import-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 42px;
+    padding: 0 17px;
+
+    border: 1px solid #315d91;
+    border-radius: 8px;
+
+    background: #315d91;
+    color: #ffffff;
+
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.editor-import-btn:hover {
+    background: #24466f;
+    border-color: #24466f;
+    box-shadow: 0 3px 8px rgba(49, 93, 145, 0.16);
+}
+
+.editor-import-btn:active {
+    transform: translateY(1px);
+}
+
+.editor-import-btn:focus-visible {
+    outline: 3px solid rgba(57, 120, 214, 0.2);
+    outline-offset: 2px;
+}
+
+.editor-import-btn span {
+    font-size: 16px;
+    line-height: 1;
+}
+
+.editor-import-hint {
+    margin: 0;
+    color: #8997a9;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.editor-import-status {
+    display: none;
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 7px;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.editor-import-status.is-success {
+    display: block;
+    border: 1px solid #cce8d7;
+    background: #f0faf4;
+    color: #258456;
+}
+
+.editor-import-status.is-error {
+    display: block;
+    border: 1px solid #f0d3d3;
+    background: #fff5f5;
+    color: #b94b4b;
+}
+
+.editor-import-status.is-info {
+    display: block;
+    border: 1px solid #d5e3f3;
+    background: #f3f8ff;
+    color: #315d91;
+}
+
+@media (max-width: 600px) {
+    .editor-import-actions {
+        align-items: stretch;
+    }
+
+    .editor-import-btn {
+        width: 100%;
+    }
+}
+/* Кнопка публікації тесту */
+.editor-publish-btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.editor-publish-btn:hover:not(:disabled) {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.editor-publish-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.editor-publish-btn:disabled {
+    background: #94a3b8;
+    color: #e2e8f0;
+    cursor: not-allowed;
+    transform: none;
+}

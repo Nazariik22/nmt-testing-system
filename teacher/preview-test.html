@@ -11,6 +11,36 @@
     <link rel="stylesheet" href="../css/main.css">
     <link rel="stylesheet" href="../css/teacher.css">
     <link rel="stylesheet" href="../css/preview-test.css">
+
+    <!-- Налаштування MathJax для математичних формул -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            options: {
+                skipHtmlTags: [
+                    'script',
+                    'noscript',
+                    'style',
+                    'textarea',
+                    'pre',
+                    'code'
+                ]
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+
+    <!-- Бібліотека MathJax -->
+    <script
+        defer
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+    </script>
+
 </head>
 
 <body class="preview-body">
@@ -29,8 +59,10 @@
                 </div>
             </div>
 
-            <a href="create-test.html" class="preview-back-btn">
-                ← Повернутися до редактора
+            <a href="tests.html"
+               class="preview-back-btn"
+               data-preview-back>
+                ← Повернутися назад
             </a>
 
         </header>
@@ -42,7 +74,9 @@
             <section class="preview-page-heading">
 
                 <div>
-                    <span class="preview-label">ПОПЕРЕДНІЙ ПЕРЕГЛЯД</span>
+                    <span class="preview-label">
+                        ПОПЕРЕДНІЙ ПЕРЕГЛЯД
+                    </span>
 
                     <h1>Перегляд тесту</h1>
 
@@ -127,8 +161,8 @@
             <div
                 class="preview-message"
                 id="previewMessage"
-                hidden
-            ></div>
+                hidden>
+            </div>
 
 
             <!-- Список завдань -->
@@ -150,8 +184,8 @@
                 <div
                     class="preview-empty"
                     id="previewEmpty"
-                    hidden
-                >
+                    hidden>
+
                     <div class="preview-empty-icon">▤</div>
 
                     <h3>Немає завдань для перегляду</h3>
@@ -159,13 +193,14 @@
                     <p>
                         Поверніться до редактора та заповніть тест.
                     </p>
+
                 </div>
 
 
                 <div
                     class="preview-questions"
-                    id="previewQuestions"
-                ></div>
+                    id="previewQuestions">
+                </div>
 
             </section>
 
@@ -173,8 +208,10 @@
             <!-- Нижня панель -->
             <div class="preview-bottom-actions">
 
-                <a href="create-test.html" class="preview-bottom-back">
-                    ← Повернутися до редактора
+                <a href="tests.html"
+                   class="preview-bottom-back"
+                   data-preview-back>
+                    ← Повернутися назад
                 </a>
 
             </div>
@@ -189,7 +226,45 @@
     </div>
 
 
-    <script type="module" src="../js/tests/preview-test.js"></script>
+    <!-- Логіка повернення на попередню сторінку -->
+    <script>
+        document.querySelectorAll("[data-preview-back]").forEach(button => {
+
+            button.addEventListener("click", function (event) {
+
+                event.preventDefault();
+
+                // Перевіряємо, чи є попередня сторінка в історії
+                if (window.history.length > 1 && document.referrer) {
+
+                    try {
+                        const previousUrl = new URL(document.referrer);
+
+                        // Повертаємося назад лише в межах цього сайту
+                        if (previousUrl.origin === window.location.origin) {
+                            window.history.back();
+                            return;
+                        }
+
+                    } catch (error) {
+                        console.warn("Не вдалося визначити попередню сторінку.");
+                    }
+                }
+
+                // Запасний маршрут, якщо попередньої сторінки немає
+                window.location.href = "tests.html";
+
+            });
+
+        });
+    </script>
+
+
+    <!-- Основний JavaScript попереднього перегляду -->
+    <script
+        type="module"
+        src="../js/tests/preview-test.js">
+    </script>
 
 </body>
 </html>

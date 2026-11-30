@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 
@@ -53,6 +52,7 @@
             </nav>
 
             <div class="sidebar-bottom">
+
                 <div class="sidebar-user">
                     <div class="user-avatar" id="sidebar-avatar">В</div>
 
@@ -66,6 +66,7 @@
                     <span>↪</span>
                     Вийти
                 </button>
+
             </div>
 
         </aside>
@@ -74,6 +75,7 @@
         <!-- Основна частина -->
         <main class="teacher-main">
 
+            <!-- Заголовок сторінки -->
             <header class="editor-header">
 
                 <div>
@@ -99,7 +101,7 @@
             </header>
 
 
-            <!-- Основні дані тесту -->
+            <!-- КРОК 1. Основна інформація -->
             <section class="editor-section">
 
                 <div class="editor-section-heading">
@@ -118,12 +120,8 @@
                             <span>*</span>
                         </label>
 
-                        <input
-                            type="text"
-                            id="testTitle"
-                            placeholder="Наприклад, Тренувальний тест з математики"
-                            maxlength="150"
-                        >
+                        <input type="text" id="testTitle" placeholder="Наприклад, Тренувальний тест з математики"
+                            maxlength="150">
                     </div>
 
 
@@ -132,12 +130,8 @@
                             Опис тесту
                         </label>
 
-                        <textarea
-                            id="testDescription"
-                            rows="3"
-                            maxlength="1000"
-                            placeholder="Коротко опишіть зміст тесту..."
-                        ></textarea>
+                        <textarea id="testDescription" rows="3" maxlength="1000"
+                            placeholder="Коротко опишіть зміст тесту..."></textarea>
                     </div>
 
 
@@ -161,7 +155,7 @@
             </section>
 
 
-            <!-- Структура тесту -->
+            <!-- КРОК 2. Структура тесту -->
             <section class="editor-section">
 
                 <div class="editor-section-heading">
@@ -199,7 +193,7 @@
             </section>
 
 
-            <!-- Завдання -->
+            <!-- КРОК 3. Завдання тесту -->
             <section class="editor-section">
 
                 <div class="editor-section-heading">
@@ -213,6 +207,27 @@
                     </div>
                 </div>
 
+
+
+                <div class="editor-import-actions">
+
+                    <button type="button" class="editor-import-btn" id="excelImportBtn">
+
+                        Імпорт завдань з Excel
+                    </button>
+
+                    <input type="file" id="excelFileInput" accept=".xlsx,.xls" hidden>
+
+                    <p class="editor-import-hint">
+                        Завантажте файл Excel із підготовленими завданнями.
+                    </p>
+
+                    <div id="excelImportStatus" class="editor-import-status" role="status" aria-live="polite"></div>
+
+                </div>
+
+
+                <!-- Повідомлення, якщо завдань ще немає -->
                 <div class="editor-questions-empty" id="questionsEmpty">
 
                     <div class="questions-empty-icon">＋</div>
@@ -226,39 +241,39 @@
 
                 </div>
 
+
+                <!-- Контейнер завдань -->
                 <div id="questionsContainer"></div>
 
             </section>
 
 
+
+
             <!-- Нижні кнопки -->
-            <!-- Нижні кнопки -->
-<div class="editor-bottom-actions">
+            <div class="editor-bottom-actions">
 
-    <a href="tests.html" class="editor-cancel-btn">
-        Скасувати
-    </a>
+                <a href="tests.html" class="editor-cancel-btn">
+                    Скасувати
+                </a>
 
-    <button
-        type="button"
-        class="editor-preview-btn"
-        id="previewTestBtn"
-    >
-        Попередній перегляд
-    </button>
+                <button type="button" class="editor-preview-btn" id="previewTestBtn">
+                    Попередній перегляд
+                </button>
 
-    <button
-        type="button"
-        class="editor-save-btn"
-        id="saveDraftBtn"
-        disabled
-    >
-        Зберегти чернетку
-    </button>
+                <button type="button" class="editor-save-btn" id="saveDraftBtn" disabled>
+                    Зберегти чернетку
+                </button>
 
-</div>
+                <button type="button" class="editor-publish-btn" id="publishTestBtn" disabled>
+                    Опублікувати тест
+                </button>
+
+            </div>
 
 
+
+            <!-- Підвал -->
             <footer class="teacher-footer">
                 NMT Testing System · Система підготовки до НМТ
             </footer>
@@ -267,7 +282,10 @@
 
     </div>
 
+
+    <!-- Основний JavaScript редактора -->
     <script type="module" src="../js/tests/test-editor.js"></script>
 
 </body>
+
 </html>

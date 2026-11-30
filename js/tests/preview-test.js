@@ -121,7 +121,26 @@ function getQuestionLabel(question) {
 
     return QUESTION_LABELS[question.type] || "Завдання";
 }
+// =====================================================
+// ВІДОБРАЖЕННЯ МАТЕМАТИЧНИХ ФОРМУЛ
+// =====================================================
 
+async function typesetMath() {
+    if (!window.MathJax) return;
+
+    try {
+        await window.MathJax.startup.promise;
+
+        // Очищаємо попередньо оброблені формули
+        window.MathJax.typesetClear([previewQuestions]);
+
+        // Обробляємо формули в усіх завданнях
+        await window.MathJax.typesetPromise([previewQuestions]);
+
+    } catch (error) {
+        console.error("Помилка відображення математичних формул:", error);
+    }
+}
 
 // =====================================================
 // АВТОРИЗАЦІЯ ТА ЗАВАНТАЖЕННЯ
@@ -284,7 +303,7 @@ async function loadTest() {
 
         if (
             currentRole === "teacher" &&
-            !Array.isArray(currentProfile.subjects)
+                !Array.isArray(currentProfile.subjects)
                 ? false
                 : false
         ) {
@@ -449,6 +468,9 @@ function renderQuestions() {
     previewQuestions.innerHTML = currentTest.questions
         .map((question, index) => renderQuestion(question, index))
         .join("");
+
+    // Після формування HTML відображаємо математичні формули
+    typesetMath();
 }
 
 
@@ -509,13 +531,13 @@ function renderImages(question) {
 
             ${question.images.map(image => {
 
-                const url = getImageUrl(image);
+        const url = getImageUrl(image);
 
-                if (!isValidImageUrl(url)) {
-                    return "";
-                }
+        if (!isValidImageUrl(url)) {
+            return "";
+        }
 
-                return `
+        return `
                     <img
                         src="${escapeHTML(url)}"
                         alt="Зображення до завдання"
@@ -523,7 +545,7 @@ function renderImages(question) {
                     >
                 `;
 
-            }).join("")}
+    }).join("")}
 
         </div>
     `;
@@ -582,10 +604,10 @@ function renderOptions(options, correctIndexes = []) {
 
             ${options.map((option, index) => {
 
-                const isCorrect = showCorrectAnswers &&
-                    correctIndexes.includes(index);
+        const isCorrect = showCorrectAnswers &&
+            correctIndexes.includes(index);
 
-                return `
+        return `
                     <div class="preview-answer-item ${isCorrect ? "is-correct" : ""}">
 
                         <span class="preview-answer-letter">
@@ -599,7 +621,7 @@ function renderOptions(options, correctIndexes = []) {
                     </div>
                 `;
 
-            }).join("")}
+    }).join("")}
 
         </div>
     `;
@@ -648,8 +670,8 @@ function renderMatching(question) {
         const rightItem = showCorrectAnswers &&
             rightIndex !== null &&
             rightIndex !== undefined
-                ? rightItems[rightIndex]
-                : null;
+            ? rightItems[rightIndex]
+            : null;
 
         return `
             <div class="preview-matching-row">
@@ -663,15 +685,14 @@ function renderMatching(question) {
                 </div>
 
                 <div class="preview-matching-item ${showCorrectAnswers && rightItem ? "is-correct" : ""}">
-                    ${
-                        showCorrectAnswers
-                            ? (
-                                rightItem
-                                    ? `${getLetter(rightIndex)}. ${escapeHTML(rightItem)}`
-                                    : "Відповідність не задано"
-                            )
-                            : "Оберіть відповідний елемент"
-                    }
+                    ${showCorrectAnswers
+                ? (
+                    rightItem
+                        ? `${getLetter(rightIndex)}. ${escapeHTML(rightItem)}`
+                        : "Відповідність не задано"
+                )
+                : "Оберіть відповідний елемент"
+            }
                 </div>
 
             </div>
@@ -739,15 +760,14 @@ function renderSequence(question) {
 
         </div>
 
-        ${
-            showCorrectAnswers
-                ? `
+        ${showCorrectAnswers
+            ? `
                     <div class="preview-correct-answer">
                         <strong>Правильна послідовність</strong>
                         Елементи наведено в заданому правильному порядку.
                     </div>
                 `
-                : ""
+            : ""
         }
     `;
 }
@@ -790,9 +810,9 @@ function renderBiologyGroups(question) {
                 <h4>Група ${groupIndex + 1}</h4>
 
                 ${renderOptions(
-                    group.options,
-                    correctIndexes
-                )}
+            group.options,
+            correctIndexes
+        )}
 
             </div>
         `;

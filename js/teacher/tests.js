@@ -22,9 +22,10 @@ const searchInput = document.getElementById("searchInput");
 const subjectFilter = document.getElementById("subjectFilter");
 const statusFilter = document.getElementById("statusFilter");
 const createTestBtn = document.getElementById("createTestBtn");
-createTestBtn.disabled = true;
 const testsCount = document.getElementById("testsCount");
 const logoutButton = document.getElementById("logout-button");
+
+createTestBtn.disabled = true;
 
 let currentUser = null;
 let teacherSubjects = [];
@@ -205,12 +206,18 @@ function renderTests() {
 
         testsContainer.innerHTML = `
             <div class="tests-empty">
-                <h3>${hasFilters ? "Нічого не знайдено" : "Банк тестів поки порожній"}</h3>
+                <h3>
+                    ${hasFilters
+                        ? "Нічого не знайдено"
+                        : "Банк тестів поки порожній"
+                    }
+                </h3>
+
                 <p>
                     ${hasFilters
-                ? "Спробуйте змінити параметри пошуку або фільтри."
-                : "Створіть свій перший тест, щоб він з'явився у цьому списку."
-            }
+                        ? "Спробуйте змінити параметри пошуку або фільтри."
+                        : "Створіть свій перший тест, щоб він з'явився у цьому списку."
+                    }
                 </p>
             </div>
         `;
@@ -225,16 +232,40 @@ function renderTests() {
         const title = escapeHTML(test.title || "Без назви");
         const date = formatDate(test.createdAt);
 
+        // Видалення доступне лише для чернеток
         const deleteButton = status === "draft"
             ? `
                 <button
                     class="test-action-btn delete"
-                    data-delete="${test.id}"
+                    data-delete="${escapeHTML(test.id)}"
+                    type="button"
                 >
                     Видалити
                 </button>
             `
             : "";
+
+        // Чернетка — редагування.
+        // Опублікований тест — попередній перегляд.
+        const mainAction = status === "draft"
+            ? `
+                <button
+                    class="test-action-btn primary"
+                    data-edit="${escapeHTML(test.id)}"
+                    type="button"
+                >
+                    Редагувати
+                </button>
+            `
+            : `
+                <button
+                    class="test-action-btn primary"
+                    data-preview="${escapeHTML(test.id)}"
+                    type="button"
+                >
+                    Попередній перегляд
+                </button>
+            `;
 
         return `
             <article class="test-card">
@@ -245,7 +276,9 @@ function renderTests() {
 
                     <div class="test-card-meta">
                         <span>${subject}</span>
+
                         <span>Створено: ${date}</span>
+
                         <span class="test-status ${status}">
                             ${getStatusLabel(status)}
                         </span>
@@ -255,12 +288,7 @@ function renderTests() {
 
                 <div class="test-card-actions">
 
-                    <button
-                        class="test-action-btn primary"
-                        data-edit="${test.id}"
-                    >
-                        ${status === "draft" ? "Редагувати" : "Відкрити"}
-                    </button>
+                    ${mainAction}
 
                     ${deleteButton}
 
@@ -270,7 +298,6 @@ function renderTests() {
         `;
 
     }).join("");
-
 }
 
 
@@ -280,8 +307,20 @@ function renderTests() {
 
 testsContainer.addEventListener("click", async event => {
 
+    // Попередній перегляд опублікованого тесту
+    const previewButton = event.target.closest("[data-preview]");
+
+    if (previewButton) {
+        const testId = previewButton.dataset.preview;
+
+        window.location.href =
+            `preview-test.html?id=${encodeURIComponent(testId)}`;
+
+        return;
+    }
+
+    // Редагування чернетки
     const editButton = event.target.closest("[data-edit]");
-    const deleteButton = event.target.closest("[data-delete]");
 
     if (editButton) {
         const testId = editButton.dataset.edit;
@@ -291,6 +330,9 @@ testsContainer.addEventListener("click", async event => {
 
         return;
     }
+
+    // Видалення чернетки
+    const deleteButton = event.target.closest("[data-delete]");
 
     if (deleteButton) {
         const testId = deleteButton.dataset.delete;
@@ -356,7 +398,9 @@ createTestBtn.addEventListener("click", () => {
 logoutButton.addEventListener("click", async () => {
     try {
         await signOut(auth);
+
         window.location.href = "../index.html";
+
     } catch (error) {
         console.error("Помилка виходу:", error);
         alert("Не вдалося вийти із системи.");
@@ -383,14 +427,16 @@ onAuthStateChanged(auth, async user => {
 
         if (!userSnapshot.exists()) {
             await signOut(auth);
+
             window.location.href = "../index.html";
             return;
         }
 
         const profile = userSnapshot.data();
-       
+
         if (profile.role !== "teacher" || profile.isActive !== true) {
             await signOut(auth);
+
             window.location.href = "../index.html";
             return;
         }

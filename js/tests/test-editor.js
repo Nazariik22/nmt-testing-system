@@ -27,7 +27,7 @@ import {
     getSubjectStructure
 } from "./test-structures.js";
 
-
+import * as XLSX from "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm";
 // =====================================================
 // ЕЛЕМЕНТИ HTML
 // =====================================================
@@ -45,11 +45,16 @@ const questionsEmpty = document.getElementById("questionsEmpty");
 const questionsContainer = document.getElementById("questionsContainer");
 
 const saveButton = document.getElementById("saveDraftBtn");
+const publishButton = document.getElementById("publishTestBtn");
 const previewButton = document.getElementById("previewTestBtn");
 const sidebarName = document.getElementById("sidebar-name");
 const sidebarAvatar = document.getElementById("sidebar-avatar");
 const logoutButton = document.getElementById("logout-button");
+// Імпорт Excel
 
+const excelImportButton = document.getElementById("excelImportBtn");
+const excelFileInput = document.getElementById("excelFileInput");
+const excelImportStatus = document.getElementById("excelImportStatus");
 
 // =====================================================
 // СТАН РЕДАКТОРА
@@ -71,7 +76,7 @@ let isSaving = false;
 let isEditorReady = false;
 
 let imageModalQuestionIndex = null;
-
+let isExcelImporting = false;
 
 // =====================================================
 // ДОПОМІЖНІ ФУНКЦІЇ
@@ -143,12 +148,24 @@ function setSaveButtonState(disabled) {
 
 
 function updateSaveButton() {
-
+    // Кнопка збереження чернетки
     saveButton.disabled = (
         !isEditorReady ||
         !selectedSubject ||
         isSaving
     );
+
+    // Кнопка публікації
+    if (publishButton) {
+        const errors = validateTestForPublishing();
+
+        publishButton.disabled = (
+            !isEditorReady ||
+            !selectedSubject ||
+            isSaving ||
+            errors.length > 0
+        );
+    }
 }
 
 
@@ -193,8 +210,651 @@ function getImageUrl(image) {
 
     return image?.url || "";
 }
+// =====================================================
+// ДОПОМІЖНІ ФУНКЦІЇ ІМПОРТУ EXCEL
+// =====================================================
+
+// Перетворення значення Excel на текст
+
+function excelText(value) {
+
+    if (value === null || value === undefined) {
+        return "";
+    }
+
+    return String(value).trim();
+}
 
 
+// Отримання аркуша Excel
+
+function getExcelSheet(workbook, sheetName) {
+
+    const sheet = workbook.Sheets[sheetName];
+
+    if (!sheet) {
+        throw new Error(
+            `У файлі не знайдено аркуш «${sheetName}».`
+        );
+    }
+
+    return XLSX.utils.sheet_to_json(sheet, {
+        defval: "",
+        raw: true
+    });
+}
+
+
+// Перетворення літери відповіді на індекс
+
+function excelAnswerIndex(value, maxOptions, context) {
+
+    const letter = excelText(value).toUpperCase();
+
+    const letters = ["А", "Б", "В", "Г", "Д"];
+
+    const index = letters.indexOf(letter);
+
+    if (index === -1 || index >= maxOptions) {
+
+        throw new Error(
+            `${context}: неправильне позначення відповіді «${letter}».`
+        );
+    }
+
+    return index;
+}
+
+
+// Перевірка обов'язкового текстового поля
+
+function validateExcelText(value, context) {
+
+    const text = excelText(value);
+
+    if (!text) {
+        throw new Error(`${context}: поле не може бути порожнім.`);
+    }
+
+    return text;
+}
+
+
+// Перевірка URL зображення
+
+function validateExcelImageUrl(value, context) {
+
+    const url = excelText(value);
+
+    if (!url) {
+        return [];
+    }
+
+    if (!isValidImageUrl(url)) {
+
+        throw new Error(
+            `${context}: некоректне посилання на зображення.`
+        );
+    }
+
+    return [{ url }];
+}
+
+
+// Перевірка номера завдання
+
+function validateExcelQuestionNumber(value, context) {
+
+    const number = Number(value);
+
+    if (
+        !Number.isInteger(number) ||
+        number < 1 ||
+        number > 22
+    ) {
+
+        throw new Error(
+            `${context}: неправильний номер завдання.`
+        );
+    }
+
+    return number;
+}
+// =====================================================
+// ЧИТАННЯ EXCEL-ФАЙЛУ
+// =====================================================
+
+function parseExcelTest(workbook) {
+
+    // Для цього шаблону імпорт передбачений
+    // для математичного тесту з 22 завдань.
+
+    const subject = "Математика";
+
+    const structure = getSubjectStructure(subject);
+
+    if (!structure) {
+        throw new Error("Не знайдено структуру предмета «Математика».");
+    }
+
+    // Створюємо стандартну структуру редактора.
+    // Далі заповнимо її даними з Excel.
+
+    const importedQuestions = createEmptyQuestions(subject);
+
+    const questionsByNumber = new Map(
+        importedQuestions.map(question => [
+            question.number,
+            question
+        ])
+    );
+
+    const importedNumbers = new Set();
+
+
+    // -------------------------------------------------
+    // 1. АРКУШ «ОДИН ВИБІР»
+    // -------------------------------------------------
+
+    const singleRows = getExcelSheet(
+        workbook,
+        "Один вибір"
+    );
+
+    let singleCount = 0;
+
+    singleRows.forEach((row, rowIndex) => {
+
+        const excelRow = rowIndex + 2;
+
+        if (!excelText(row["№"])) {
+            return;
+        }
+
+        const number = validateExcelQuestionNumber(
+            row["№"],
+            `Аркуш «Один вибір», рядок ${excelRow}`
+        );
+
+        const context = `Завдання №${number}`;
+
+        if (importedNumbers.has(number)) {
+            throw new Error(
+                `${context}: номер завдання повторюється.`
+            );
+        }
+
+        if (excelText(row["Тип"]) !== "single") {
+            throw new Error(
+                `${context}: очікується тип single.`
+            );
+        }
+
+        if (number < 1 || number > 15) {
+            throw new Error(
+                `${context}: завдання з однією відповіддю мають номери 1–15.`
+            );
+        }
+
+        const question = questionsByNumber.get(number);
+
+        if (!question || question.type !== "single") {
+            throw new Error(
+                `${context}: тип завдання не відповідає структурі предмета.`
+            );
+        }
+
+        question.prompt = validateExcelText(
+            row["Текст завдання"],
+            `${context}, умова`
+        );
+
+        question.options = [
+            validateExcelText(row["Варіант А"], `${context}, варіант А`),
+            validateExcelText(row["Варіант Б"], `${context}, варіант Б`),
+            validateExcelText(row["Варіант В"], `${context}, варіант В`),
+            validateExcelText(row["Варіант Г"], `${context}, варіант Г`),
+            validateExcelText(row["Варіант Д"], `${context}, варіант Д`)
+        ];
+
+        question.correctIndex = excelAnswerIndex(
+            row["Правильна відповідь"],
+            5,
+            `${context}, правильна відповідь`
+        );
+
+        question.images = validateExcelImageUrl(
+            row["URL зображення"],
+            `${context}, зображення`
+        );
+
+        importedNumbers.add(number);
+        singleCount++;
+    });
+
+
+    // -------------------------------------------------
+    // 2. АРКУШ «ВІДПОВІДНІСТЬ»
+    // -------------------------------------------------
+
+    const matchingRows = getExcelSheet(
+        workbook,
+        "Відповідність"
+    );
+
+    let matchingCount = 0;
+
+    matchingRows.forEach((row, rowIndex) => {
+
+        const excelRow = rowIndex + 2;
+
+        if (!excelText(row["№"])) {
+            return;
+        }
+
+        const number = validateExcelQuestionNumber(
+            row["№"],
+            `Аркуш «Відповідність», рядок ${excelRow}`
+        );
+
+        const context = `Завдання №${number}`;
+
+        if (importedNumbers.has(number)) {
+            throw new Error(
+                `${context}: номер завдання повторюється.`
+            );
+        }
+
+        if (excelText(row["Тип"]) !== "matching") {
+            throw new Error(
+                `${context}: очікується тип matching.`
+            );
+        }
+
+        if (number < 16 || number > 18) {
+            throw new Error(
+                `${context}: завдання на відповідність мають номери 16–18.`
+            );
+        }
+
+        const question = questionsByNumber.get(number);
+
+        if (!question || question.type !== "matching") {
+            throw new Error(
+                `${context}: тип завдання не відповідає структурі предмета.`
+            );
+        }
+
+        question.prompt = validateExcelText(
+            row["Текст завдання"],
+            `${context}, умова`
+        );
+
+        // Чотири елементи лівої частини
+
+        question.leftItems = [
+            validateExcelText(row["Елемент 1"], `${context}, елемент 1`),
+            validateExcelText(row["Елемент 2"], `${context}, елемент 2`),
+            validateExcelText(row["Елемент 3"], `${context}, елемент 3`),
+            validateExcelText(row["Елемент 4"], `${context}, елемент 4`)
+        ];
+
+        // П'ять варіантів правої частини
+
+        question.rightItems = [
+            validateExcelText(row["Варіант А"], `${context}, варіант А`),
+            validateExcelText(row["Варіант Б"], `${context}, варіант Б`),
+            validateExcelText(row["Варіант В"], `${context}, варіант В`),
+            validateExcelText(row["Варіант Г"], `${context}, варіант Г`),
+            validateExcelText(row["Варіант Д"], `${context}, варіант Д`)
+        ];
+
+        // Чотири правильні відповідності.
+        // У редакторі використовуються індекси від 0 до 4.
+
+        question.correctMap = [
+            excelAnswerIndex(
+                row["Відповідність 1"],
+                5,
+                `${context}, відповідність 1`
+            ),
+
+            excelAnswerIndex(
+                row["Відповідність 2"],
+                5,
+                `${context}, відповідність 2`
+            ),
+
+            excelAnswerIndex(
+                row["Відповідність 3"],
+                5,
+                `${context}, відповідність 3`
+            ),
+
+            excelAnswerIndex(
+                row["Відповідність 4"],
+                5,
+                `${context}, відповідність 4`
+            )
+        ];
+
+        question.images = validateExcelImageUrl(
+            row["URL зображення"],
+            `${context}, зображення`
+        );
+
+        importedNumbers.add(number);
+        matchingCount++;
+    });
+
+
+    // -------------------------------------------------
+    // 3. АРКУШ «КОРОТКА ВІДПОВІДЬ»
+    // -------------------------------------------------
+
+    const shortRows = getExcelSheet(
+        workbook,
+        "Коротка відповідь"
+    );
+
+    let shortCount = 0;
+
+    shortRows.forEach((row, rowIndex) => {
+
+        const excelRow = rowIndex + 2;
+
+        if (!excelText(row["№"])) {
+            return;
+        }
+
+        const number = validateExcelQuestionNumber(
+            row["№"],
+            `Аркуш «Коротка відповідь», рядок ${excelRow}`
+        );
+
+        const context = `Завдання №${number}`;
+
+        if (importedNumbers.has(number)) {
+            throw new Error(
+                `${context}: номер завдання повторюється.`
+            );
+        }
+
+        if (excelText(row["Тип"]) !== "short") {
+            throw new Error(
+                `${context}: очікується тип short.`
+            );
+        }
+
+        if (number < 19 || number > 22) {
+            throw new Error(
+                `${context}: короткі відповіді мають номери 19–22.`
+            );
+        }
+
+        const question = questionsByNumber.get(number);
+
+        if (!question || question.type !== "short") {
+            throw new Error(
+                `${context}: тип завдання не відповідає структурі предмета.`
+            );
+        }
+
+        question.prompt = validateExcelText(
+            row["Текст завдання"],
+            `${context}, умова`
+        );
+
+        question.correctAnswer = validateExcelText(
+            row["Правильна відповідь"],
+            `${context}, правильна відповідь`
+        );
+
+        question.images = validateExcelImageUrl(
+            row["URL зображення"],
+            `${context}, зображення`
+        );
+
+        importedNumbers.add(number);
+        shortCount++;
+    });
+
+
+    // -------------------------------------------------
+    // 4. ПЕРЕВІРКА КІЛЬКОСТІ ЗАВДАНЬ
+    // -------------------------------------------------
+
+    if (singleCount !== 15) {
+        throw new Error(
+            `На аркуші «Один вибір» має бути 15 завдань. Знайдено: ${singleCount}.`
+        );
+    }
+
+    if (matchingCount !== 3) {
+        throw new Error(
+            `На аркуші «Відповідність» має бути 3 завдання. Знайдено: ${matchingCount}.`
+        );
+    }
+
+    if (shortCount !== 4) {
+        throw new Error(
+            `На аркуші «Коротка відповідь» має бути 4 завдання. Знайдено: ${shortCount}.`
+        );
+    }
+
+    if (importedNumbers.size !== 22) {
+        throw new Error(
+            `Не вдалося імпортувати всі 22 завдання. Знайдено: ${importedNumbers.size}.`
+        );
+    }
+
+
+    // Перевіряємо, чи немає пропущених номерів
+
+    for (let number = 1; number <= 22; number++) {
+
+        if (!importedNumbers.has(number)) {
+
+            throw new Error(
+                `У файлі відсутнє завдання №${number}.`
+            );
+        }
+    }
+
+
+    // Повертаємо готову структуру редактора
+
+    return {
+        questions: importedQuestions,
+        counts: {
+            single: singleCount,
+            matching: matchingCount,
+            short: shortCount,
+            total: importedQuestions.length
+        }
+    };
+}
+// =====================================================
+// ІМПОРТ EXCEL — ІНТЕРФЕЙС
+// =====================================================
+
+function setExcelImportStatus(message, type = "info") {
+
+    if (!excelImportStatus) return;
+
+    excelImportStatus.textContent = message;
+
+    excelImportStatus.dataset.type = type;
+}
+
+
+// Відкриття вікна вибору файлу
+
+if (excelImportButton && excelFileInput) {
+
+    excelImportButton.addEventListener("click", () => {
+
+        if (isExcelImporting) return;
+
+        if (!isEditorReady) {
+
+            showMessage(
+                "Редактор ще завантажується. Спробуйте трохи пізніше.",
+                "warning"
+            );
+
+            return;
+        }
+
+        if (selectedSubject !== "Математика") {
+
+            showMessage(
+                "Цей Excel-шаблон призначений для предмета «Математика». Спочатку оберіть цей предмет.",
+                "warning"
+            );
+
+            subjectSelect.focus();
+
+            return;
+        }
+
+        excelFileInput.click();
+    });
+
+
+    // Обробка вибраного файлу
+
+    excelFileInput.addEventListener("change", async () => {
+
+        const file = excelFileInput.files?.[0];
+
+        if (!file) return;
+
+        if (isExcelImporting) return;
+
+        isExcelImporting = true;
+
+        excelImportButton.disabled = true;
+
+        excelImportButton.textContent = "Перевірка файлу...";
+
+        setExcelImportStatus(
+            "Читаємо Excel-файл...",
+            "info"
+        );
+
+        try {
+
+            // Перевіряємо розширення
+
+            const fileName = file.name.toLowerCase();
+
+            if (
+                !fileName.endsWith(".xlsx") &&
+                !fileName.endsWith(".xls")
+            ) {
+
+                throw new Error(
+                    "Підтримуються лише файли Excel формату .xlsx або .xls."
+                );
+            }
+
+
+            // Читаємо файл
+
+            const arrayBuffer = await file.arrayBuffer();
+
+            const workbook = XLSX.read(arrayBuffer, {
+                type: "array",
+                cellDates: false
+            });
+
+
+            // Перетворюємо Excel у структуру редактора
+
+            const result = parseExcelTest(workbook);
+
+
+            // Показуємо підсумок перед заміною завдань
+
+            const confirmationMessage = [
+                "Excel-файл успішно перевірено.",
+                "",
+                `Предмет: ${selectedSubject}`,
+                `Завдань з однією відповіддю: ${result.counts.single}`,
+                `Завдань на відповідність: ${result.counts.matching}`,
+                `Завдань з короткою відповіддю: ${result.counts.short}`,
+                `Усього завдань: ${result.counts.total}`,
+                "",
+                "Поточний вміст редактора буде замінено імпортованими завданнями.",
+                "",
+                "Продовжити імпорт?"
+            ].join("\n");
+
+
+            if (!window.confirm(confirmationMessage)) {
+
+                setExcelImportStatus(
+                    "Імпорт скасовано. Поточні завдання не змінено.",
+                    "warning"
+                );
+
+                return;
+            }
+
+
+            // Переносимо завдання в редактор
+
+            questions = result.questions;
+
+            renderQuestions();
+
+            updateSaveButton();
+
+
+            // Повідомлення про успішний імпорт
+
+            setExcelImportStatus(
+                `Успішно імпортовано ${result.counts.total} завдання.`,
+                "success"
+            );
+
+            showMessage(
+                "Завдання імпортовано. Перевірте їх у редакторі та за потреби збережіть чернетку.",
+                "success"
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Помилка імпорту Excel:",
+                error
+            );
+
+            setExcelImportStatus(
+                error.message || "Не вдалося імпортувати Excel-файл.",
+                "error"
+            );
+
+            showMessage(
+                error.message || "Не вдалося імпортувати Excel-файл.",
+                "error"
+            );
+
+        } finally {
+
+            isExcelImporting = false;
+
+            excelImportButton.disabled = false;
+
+            excelImportButton.textContent = "Імпорт з Excel";
+
+            // Дозволяємо повторно вибрати той самий файл
+
+            excelFileInput.value = "";
+        }
+    });
+}
 // =====================================================
 // ВИХІД ІЗ СИСТЕМИ
 // =====================================================
@@ -766,11 +1426,11 @@ function renderOptions(question, index, config = {}) {
 
                 ${question.options.map((option, optionIndex) => {
 
-                    const checked = multiple
-                        ? question[correctField].includes(optionIndex)
-                        : question[correctField] === optionIndex;
+        const checked = multiple
+            ? question[correctField].includes(optionIndex)
+            : question[correctField] === optionIndex;
 
-                    return `
+        return `
                         <div class="question-option">
 
                             <input
@@ -797,7 +1457,7 @@ function renderOptions(question, index, config = {}) {
 
                         </div>
                     `;
-                }).join("")}
+    }).join("")}
 
             </div>
 
@@ -1151,9 +1811,9 @@ function renderImages(question, index) {
 
                 ${images.map((image, imageIndex) => {
 
-                    const url = getImageUrl(image);
+        const url = getImageUrl(image);
 
-                    return `
+        return `
                         <div class="question-image-item">
 
                             <img
@@ -1182,7 +1842,7 @@ function renderImages(question, index) {
 
                         </div>
                     `;
-                }).join("")}
+    }).join("")}
 
             </div>
 
@@ -1512,6 +2172,7 @@ questionsContainer.addEventListener("input", (event) => {
     }
 
     updateQuestionProgress();
+    updateSaveButton();
 });
 
 
@@ -1565,6 +2226,7 @@ questionsContainer.addEventListener("change", (event) => {
     }
 
     updateQuestionProgress();
+updateSaveButton();
 });
 
 
@@ -1668,7 +2330,121 @@ function getQuestionIsFilled(question) {
             return false;
     }
 }
+// =====================================================
+// ПЕРЕВІРКА ТЕСТУ ПЕРЕД ПУБЛІКАЦІЄЮ
+// =====================================================
 
+function validateTestForPublishing() {
+    const errors = [];
+
+    // Перевірка назви
+    if (!titleInput.value.trim()) {
+        errors.push("Не вказано назву тесту.");
+    }
+
+    // Перевірка предмета
+    if (!subjectSelect.value) {
+        errors.push("Не вибрано предмет.");
+    }
+
+    // Перевірка наявності завдань
+    if (!questions || questions.length === 0) {
+        errors.push("У тесті немає завдань.");
+        return errors;
+    }
+
+    // Перевірка відповідності кількості завдань структурі предмета
+    const structure = getSubjectStructure(subjectSelect.value);
+
+    if (structure && questions.length !== structure.totalQuestions) {
+        errors.push(
+            `Кількість завдань не відповідає структурі тесту. Очікується ${structure.totalQuestions}, наявно ${questions.length}.`
+        );
+    }
+
+    // Перевірка кожного завдання
+    questions.forEach((question, index) => {
+        const number = index + 1;
+
+        if (!getQuestionIsFilled(question)) {
+            errors.push(`Завдання №${number}: не всі поля заповнені.`);
+            return;
+        }
+
+        // Додаткова перевірка правильних відповідей
+        switch (question.type) {
+            case "single":
+            case "cloze": {
+                if (
+                    !Number.isInteger(question.correctIndex) ||
+                    question.correctIndex < 0 ||
+                    question.correctIndex >= question.options.length
+                ) {
+                    errors.push(
+                        `Завдання №${number}: не вибрано коректну правильну відповідь.`
+                    );
+                }
+                break;
+            }
+
+            case "matching": {
+                if (
+                    !Array.isArray(question.correctMap) ||
+                    question.correctMap.length !== question.leftItems.length ||
+                    question.correctMap.some(
+                        value =>
+                            !Number.isInteger(value) ||
+                            value < 0 ||
+                            value >= question.rightItems.length
+                    )
+                ) {
+                    errors.push(
+                        `Завдання №${number}: перевірте встановлені відповідності.`
+                    );
+                }
+                break;
+            }
+
+            case "select3": {
+                const answers = question.correctIndices;
+
+                if (
+                    !Array.isArray(answers) ||
+                    answers.length !== 3 ||
+                    new Set(answers).size !== 3 ||
+                    answers.some(
+                        value =>
+                            !Number.isInteger(value) ||
+                            value < 0 ||
+                            value >= question.options.length
+                    )
+                ) {
+                    errors.push(
+                        `Завдання №${number}: потрібно вибрати рівно 3 правильні відповіді.`
+                    );
+                }
+                break;
+            }
+
+            case "biologyGroups": {
+                const invalidGroup = question.groups.some(group =>
+                    !Number.isInteger(group.correctIndex) ||
+                    group.correctIndex < 0 ||
+                    group.correctIndex >= group.options.length
+                );
+
+                if (invalidGroup) {
+                    errors.push(
+                        `Завдання №${number}: перевірте правильні відповіді в усіх групах.`
+                    );
+                }
+                break;
+            }
+        }
+    });
+
+    return errors;
+}
 
 // =====================================================
 // ЗАВАНТАЖЕННЯ ІСНУЮЧОГО ТЕСТУ
@@ -1861,13 +2637,35 @@ if (previewButton) {
         }
     });
 }
-saveButton.addEventListener("click", saveTest);
+saveButton.addEventListener("click", () => {
+    saveTest("draft");
+});
+
+publishButton.addEventListener("click", publishTest);
 
 
-async function saveTest() {
+async function saveTest(targetStatus = "draft") {
 
     if (isSaving) return;
+if (targetStatus === "published") {
 
+    const errors = validateTestForPublishing();
+
+    if (errors.length > 0) {
+
+        showMessage(
+            "Тест не пройшов перевірку перед публікацією.",
+            "error"
+        );
+
+        alert(
+            "Не вдалося опублікувати тест:\n\n" +
+            errors.join("\n")
+        );
+
+        return false;
+    }
+}
     const title = titleInput.value.trim();
 
     const description = descriptionInput.value.trim();
@@ -1945,8 +2743,15 @@ async function saveTest() {
     isSaving = true;
 
     saveButton.disabled = true;
-
     saveButton.textContent = "Збереження...";
+
+    if (publishButton) {
+        publishButton.disabled = true;
+
+        if (targetStatus === "published") {
+            publishButton.textContent = "Публікація...";
+        }
+    }
 
     try {
 
@@ -1972,7 +2777,7 @@ async function saveTest() {
 
             ownerRole: currentRole,
 
-            status: existingTestStatus,
+            status: targetStatus,
 
             structureVersion: 1,
 
@@ -2018,33 +2823,80 @@ async function saveTest() {
             );
         }
 
-        showMessage(
-            `Чернетку успішно збережено. Заповнено ${completedCount} із ${questions.length} завдань.`,
-            "success"
-        );
+        existingTestStatus = targetStatus;
 
+        if (targetStatus === "published") {
+            showMessage("Тест успішно опубліковано!", "success");
+        } else {
+            showMessage(
+                `Чернетку успішно збережено. Заповнено ${completedCount} із ${questions.length} завдань.`,
+                "success"
+            );
+        }
+        return true;
     } catch (error) {
 
-        console.error(
-            "Помилка збереження тесту:",
-            error
-        );
+        console.error("ПОМИЛКА ЗБЕРЕЖЕННЯ ТЕСТУ:", error);
+        console.error("Код помилки:", error.code);
+        console.error("Повідомлення:", error.message);
 
         showMessage(
-            "Не вдалося зберегти тест. Перевірте підключення та права доступу.",
+            `Помилка: ${error.code || "невідома"} — ${error.message || "деталі відсутні"}`,
             "error"
         );
 
-    } finally {
+        return false;
 
+    } finally {
         isSaving = false;
 
         saveButton.textContent = "Зберегти чернетку";
 
+        if (publishButton) {
+            publishButton.textContent = "Опублікувати тест";
+        }
+
         updateSaveButton();
     }
 }
+// =====================================================
+// ПУБЛІКАЦІЯ ТЕСТУ
+// =====================================================
 
+async function publishTest() {
+    if (isSaving || !isEditorReady) return;
+
+    const errors = validateTestForPublishing();
+
+    if (errors.length > 0) {
+        showMessage(
+            "Тест ще не готовий до публікації. Перевірте заповнення завдань.",
+            "error"
+        );
+
+        console.warn("Помилки перед публікацією:", errors);
+
+        alert(
+            "Не вдалося опублікувати тест.\n\n" +
+            errors.join("\n")
+        );
+
+        return;
+    }
+
+    const confirmed = window.confirm(
+        "Ви впевнені, що хочете опублікувати цей тест?\n\n" +
+        "Після публікації вчитель не зможе редагувати його у поточній версії редактора."
+    );
+
+    if (!confirmed) return;
+
+    const success = await saveTest("published");
+
+    if (success) {
+        window.location.href = "tests.html";
+    }
+}
 
 // =====================================================
 // СКИДАННЯ РЕДАКТОРА
