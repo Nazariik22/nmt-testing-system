@@ -121,14 +121,18 @@ function getQuestionLabel(question) {
 
     return QUESTION_LABELS[question.type] || "Завдання";
 }
+
+
 // =====================================================
 // ВІДОБРАЖЕННЯ МАТЕМАТИЧНИХ ФОРМУЛ
 // =====================================================
 
 async function typesetMath() {
+
     if (!window.MathJax) return;
 
     try {
+
         await window.MathJax.startup.promise;
 
         // Очищаємо попередньо оброблені формули
@@ -138,9 +142,11 @@ async function typesetMath() {
         await window.MathJax.typesetPromise([previewQuestions]);
 
     } catch (error) {
+
         console.error("Помилка відображення математичних формул:", error);
     }
 }
+
 
 // =====================================================
 // АВТОРИЗАЦІЯ ТА ЗАВАНТАЖЕННЯ
@@ -227,6 +233,74 @@ async function loadTest() {
     const key = params.get("key");
     const testId = params.get("id");
 
+    // -------------------------------------------------
+    // Налаштування адреси повернення
+    // -------------------------------------------------
+
+    const returnTo = params.get("returnTo");
+    let returnUrl = null;
+
+    if (returnTo) {
+
+        try {
+
+            const candidateUrl = new URL(
+                returnTo,
+                window.location.origin
+            );
+
+            // Дозволяємо повертатися лише на сторінки цього сайту.
+            if (
+                candidateUrl.origin === window.location.origin &&
+                /\/(admin|teacher)\/(create-test|tests)\.html$/.test(
+                    candidateUrl.pathname
+                )
+            ) {
+
+                returnUrl = candidateUrl;
+            }
+
+        } catch (error) {
+
+            console.warn("Некоректна адреса повернення:", error);
+        }
+    }
+
+    // Якщо returnTo не передано або адреса некоректна,
+    // формуємо безпечний маршрут за роллю користувача.
+
+    if (!returnUrl) {
+
+        const fallbackPage = currentRole === "admin"
+            ? "../admin/tests.html"
+            : "tests.html";
+
+        returnUrl = new URL(
+            fallbackPage,
+            window.location.href
+        );
+
+        // Для збереженого тесту повертаємося безпосередньо до редактора.
+
+        if (testId) {
+
+            const editPage = currentRole === "admin"
+                ? "../admin/create-test.html"
+                : "create-test.html";
+
+            returnUrl = new URL(
+                editPage,
+                window.location.href
+            );
+
+            returnUrl.searchParams.set("id", testId);
+        }
+    }
+
+    backLinks.forEach(link => {
+        link.href = returnUrl.href;
+    });
+
 
     // -------------------------------------------------
     // 1. Незбережений тест із редактора
@@ -268,8 +342,8 @@ async function loadTest() {
 
             return;
         }
-
     }
+
 
     // -------------------------------------------------
     // 2. Збережений тест за ID
@@ -278,7 +352,6 @@ async function loadTest() {
     else if (testId) {
 
         const testRef = doc(db, "tests", testId);
-
         const snapshot = await getDoc(testRef);
 
         if (!snapshot.exists()) {
@@ -288,6 +361,8 @@ async function loadTest() {
         }
 
         const test = snapshot.data();
+
+        // Учитель може переглядати лише власні тести.
 
         if (
             currentRole === "teacher" &&
@@ -301,14 +376,7 @@ async function loadTest() {
             return;
         }
 
-        if (
-            currentRole === "teacher" &&
-                !Array.isArray(currentProfile.subjects)
-                ? false
-                : false
-        ) {
-            // Доступ до предмета перевіряється нижче.
-        }
+        // Учитель може переглядати тести лише зі своїх предметів.
 
         if (
             currentRole === "teacher" &&
@@ -326,22 +394,20 @@ async function loadTest() {
         }
 
         currentTest = {
+
             title: test.title || "",
             description: test.description || "",
             subject: test.subject || "",
+
             questions: Array.isArray(test.questions)
                 ? test.questions
                 : [],
+
             questionCount: test.questionCount || test.questions?.length || 0
         };
+    }
 
-        // Повернення до редагування саме цього тесту
-
-        backLinks.forEach(link => {
-            link.href = `create-test.html?id=${encodeURIComponent(testId)}`;
-        });
-
-    } else {
+    else {
 
         showError(
             "Не вказано джерело тесту. Поверніться до редактора."
@@ -352,7 +418,7 @@ async function loadTest() {
 
 
     // -------------------------------------------------
-    // Перевірка структури
+    // Перевірка структури тесту
     // -------------------------------------------------
 
     if (!currentTest || !currentTest.subject) {
@@ -383,7 +449,6 @@ async function loadTest() {
     }
 
     renderTestInfo();
-
     renderQuestions();
 }
 

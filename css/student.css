@@ -455,3 +455,67 @@
         font-size: 21px;
     }
 }
+/* =====================================================
+   КАРТКИ ПРИЗНАЧЕНИХ ТЕСТУВАНЬ
+===================================================== */
+
+.sessions-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.testing-card {
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.testing-card h3 {
+    margin: 0 0 16px;
+    color: #243b53;
+    font-size: 18px;
+}
+
+.testing-card p {
+    margin: 9px 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.testing-card-status {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #eaf2ff;
+    color: #315d91;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.testing-card-button {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 11px 17px;
+    border-radius: 7px;
+    background: #315d91;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.testing-card-button:hover {
+    background: #244a76;
+}
+
+.testing-card-button.disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+    pointer-events: none;
+}

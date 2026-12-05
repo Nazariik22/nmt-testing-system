@@ -5,7 +5,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Банк тестів | НМТ</title>
+
+    <title>Банк тестів | NMT System</title>
 
     <link rel="stylesheet" href="../css/main.css">
     <link rel="stylesheet" href="../css/dashboard.css">
@@ -28,9 +29,8 @@
 
             <div class="sidebar-section-title">ГОЛОВНЕ МЕНЮ</div>
 
-            <nav class="sidebar-nav">
-
-                <a href="dashboard.html" class="nav-link">
+           <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link ">
                     <span class="nav-icon">⌂</span>
                     <span>Головна</span>
                 </a>
@@ -61,16 +61,15 @@
                     <span>Статистика</span>
                     <span class="nav-soon">Згодом</span>
                 </div>
-
             </nav>
 
             <div class="sidebar-bottom">
 
                 <div class="sidebar-user">
-                    <div class="user-avatar">А</div>
+                    <div class="user-avatar" id="sidebar-avatar">А</div>
 
                     <div class="sidebar-user-info">
-                        <strong>Адміністратор</strong>
+                        <strong id="sidebar-user-name">Адміністратор</strong>
                         <span>Адміністратор системи</span>
                     </div>
                 </div>
@@ -94,14 +93,16 @@
 
                 <div class="header-user">
                     <div class="header-user-info">
-                        <strong>Адміністратор</strong>
+                        <strong id="header-user-name">Адміністратор</strong>
                         <span>Адміністратор системи</span>
                     </div>
 
-                    <div class="user-avatar header-avatar">А</div>
+                    <div class="user-avatar header-avatar" id="header-avatar">А</div>
                 </div>
 
             </header>
+
+            <!-- Вступний блок -->
 
             <section class="tests-intro">
 
@@ -120,11 +121,49 @@
 
             </section>
 
+            <!-- Статистика -->
+
+            <section class="tests-statistics">
+
+                <div class="tests-stat-card">
+                    <div class="tests-stat-icon blue">▧</div>
+                    <div>
+                        <span>Усього тестів</span>
+                        <strong id="stat-total">—</strong>
+                    </div>
+                </div>
+
+                <div class="tests-stat-card">
+                    <div class="tests-stat-icon orange">◷</div>
+                    <div>
+                        <span>Чернетки</span>
+                        <strong id="stat-drafts">—</strong>
+                    </div>
+                </div>
+
+                <div class="tests-stat-card">
+                    <div class="tests-stat-icon green">✓</div>
+                    <div>
+                        <span>Опубліковані</span>
+                        <strong id="stat-published">—</strong>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Панель керування -->
+
             <section class="tests-toolbar">
 
                 <div class="tests-toolbar-heading">
-                    <h2>Усі тести</h2>
-                    <p>Перегляд і керування тестовими матеріалами</p>
+                    <div>
+                        <h2>Усі тести</h2>
+                        <p>Перегляд і керування тестовими матеріалами</p>
+                    </div>
+
+                    <button id="refreshTestsBtn" class="refresh-tests-btn">
+                        ↻ Оновити
+                    </button>
                 </div>
 
                 <div class="tests-filters">
@@ -134,7 +173,7 @@
                         <input
                             type="text"
                             id="searchInput"
-                            placeholder="Пошук за назвою або предметом..."
+                            placeholder="Пошук за назвою, предметом або автором..."
                         >
                     </div>
 
@@ -158,7 +197,13 @@
 
                 </div>
 
+                <div class="tests-results-info">
+                    <span id="resultsCount">Завантаження...</span>
+                </div>
+
             </section>
+
+            <!-- Список тестів -->
 
             <section class="tests-section">
 

@@ -356,3 +356,109 @@
 #import-results .error {
     color: #b42318;
 }
+
+/* =====================================================
+   ФОРМА ДОДАВАННЯ АДМІНІСТРАТОРА
+   ===================================================== */
+
+/* Заголовок */
+
+.teacher-form-header {
+    margin-bottom: 25px;
+}
+
+.teacher-form-header h1 {
+    margin: 0 0 8px;
+    color: #1b2f49;
+    font-size: 27px;
+}
+
+.teacher-form-header p {
+    margin: 0;
+    color: #78879a;
+    font-size: 14px;
+}
+
+/* Поля форми */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    color: #34465e;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-group input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 13px;
+    border: 1px solid #dce3eb;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+    color: #33465f;
+    background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus {
+    border-color: #315d91;
+    box-shadow: 0 0 0 3px rgba(49, 93, 145, 0.1);
+}
+
+.form-group small {
+    color: #8a96a6;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* Кнопка створення */
+
+.submit-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 42px;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 7px;
+    background: #244c7c;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+}
+
+.submit-button:hover {
+    background: #193b65;
+}
+
+.submit-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Повідомлення */
+
+#form-message {
+    margin-top: 5px;
+}
+
+/* Адаптивність */
+
+@media (max-width: 600px) {
+    .teacher-form-header h1 {
+        font-size: 23px;
+    }
+
+    .submit-button {
+        width: 100%;
+    }
+}

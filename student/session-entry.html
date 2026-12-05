@@ -1,0 +1,438 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Вхід до тестування | NMT System</title>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/student.css">
+
+    <style>
+        .session-entry-page {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6fa;
+        }
+
+        .session-entry-container {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .session-entry-back {
+            display: inline-block;
+            margin-bottom: 24px;
+            color: #315d91;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .session-entry-back:hover {
+            text-decoration: underline;
+        }
+
+        .session-entry-card {
+            padding: 32px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, .04);
+        }
+
+        .session-entry-card h1 {
+            margin: 0 0 10px;
+            color: #243b53;
+            font-size: 26px;
+        }
+
+        .session-entry-subtitle {
+            margin: 0 0 26px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .session-info {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 26px;
+        }
+
+        .session-info-item {
+            padding: 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+        }
+
+        .session-info-label {
+            display: block;
+            margin-bottom: 6px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .session-info-value {
+            color: #243b53;
+            font-size: 15px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .session-subjects {
+            margin: 0 0 26px;
+            padding: 18px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+        }
+
+        .session-subjects h3 {
+            margin: 0 0 12px;
+            color: #243b53;
+            font-size: 15px;
+        }
+
+        .session-subject-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .session-subject-tag {
+            display: inline-block;
+            padding: 7px 11px;
+            background: #eaf2ff;
+            color: #315d91;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .session-entry-divider {
+            height: 1px;
+            margin: 26px 0;
+            background: #e2e8f0;
+        }
+
+        .session-code-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .session-code-form label {
+            color: #334155;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .session-code-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            color: #243b53;
+            background: #fff;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 5px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .session-code-input:focus {
+            border-color: #315d91;
+            box-shadow: 0 0 0 3px rgba(49, 93, 145, .12);
+        }
+
+        .session-code-hint {
+            margin: 0;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .session-entry-button {
+            width: 100%;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #315d91;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .session-entry-button:hover:not(:disabled) {
+            background: #244a76;
+        }
+
+        .session-entry-button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .session-message {
+            margin-top: 18px;
+            padding: 13px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .session-message.error {
+            color: #991b1b;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+
+        .session-message.success {
+            color: #166534;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+
+        .session-message.warning {
+            color: #92400e;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+        }
+
+        .session-message.info {
+            color: #1e40af;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+        }
+
+        .session-start-section {
+            margin-top: 22px;
+            padding-top: 22px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .session-start-section h3 {
+            margin: 0 0 8px;
+            color: #243b53;
+            font-size: 18px;
+        }
+
+        .session-start-section p {
+            margin: 0 0 16px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .session-loading {
+            padding: 30px;
+            color: #64748b;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .session-entry-page {
+                padding: 22px 12px;
+            }
+
+            .session-entry-card {
+                padding: 22px 17px;
+            }
+
+            .session-entry-card h1 {
+                font-size: 22px;
+            }
+
+            .session-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="session-entry-page">
+        <div class="session-entry-container">
+
+            <a href="dashboard.html" class="session-entry-back">
+                ← Повернутися до кабінету
+            </a>
+
+            <section class="session-entry-card">
+
+                <div id="session-loading" class="session-loading">
+                    Завантаження інформації про тестування...
+                </div>
+
+                <div id="session-content" hidden>
+
+                    <h1 id="session-title">Тестування</h1>
+
+                    <p class="session-entry-subtitle">
+                        Перевірте інформацію про призначене тестування
+                        та введіть код доступу, який надав адміністратор.
+                    </p>
+
+                    <div class="session-info">
+
+                        <div class="session-info-item">
+                            <span class="session-info-label">
+                                Клас
+                            </span>
+
+                            <span
+                                class="session-info-value"
+                                id="session-class"
+                            >—</span>
+                        </div>
+
+                        <div class="session-info-item">
+                            <span class="session-info-label">
+                                Запланована дата і час
+                            </span>
+
+                            <span
+                                class="session-info-value"
+                                id="session-date"
+                            >—</span>
+                        </div>
+
+                        <div class="session-info-item">
+                            <span class="session-info-label">
+                                Кількість предметів
+                            </span>
+
+                            <span
+                                class="session-info-value"
+                                id="session-subject-count"
+                            >—</span>
+                        </div>
+
+                        <div class="session-info-item">
+                            <span class="session-info-label">
+                                Кількість блоків
+                            </span>
+
+                            <span
+                                class="session-info-value"
+                                id="session-block-count"
+                            >—</span>
+                        </div>
+
+                    </div>
+
+                    <div class="session-subjects">
+                        <h3>Предмети тестування</h3>
+
+                        <div
+                            class="session-subject-list"
+                            id="session-subjects"
+                        ></div>
+                    </div>
+
+                    <div class="session-entry-divider"></div>
+
+                    <form id="session-code-form" class="session-code-form">
+
+                        <label for="access-code-input">
+                            Код доступу до тестування
+                        </label>
+
+                        <input
+                            type="text"
+                            id="access-code-input"
+                            class="session-code-input"
+                            maxlength="8"
+                            minlength="8"
+                            autocomplete="off"
+                            autocapitalize="characters"
+                            placeholder="XXXXXXXX"
+                            required
+                        >
+
+                        <p class="session-code-hint">
+                            Введіть восьмизначний код, який надав
+                            адміністратор. Літери вводяться автоматично
+                            у верхньому регістрі.
+                        </p>
+
+                        <button
+                            type="submit"
+                            id="verify-code-button"
+                            class="session-entry-button"
+                        >
+                            Перевірити код
+                        </button>
+
+                    </form>
+
+                    <div
+                        id="session-message"
+                        class="session-message"
+                        hidden
+                        role="status"
+                        aria-live="polite"
+                    ></div>
+
+                    <div
+                        id="session-start-section"
+                        class="session-start-section"
+                        hidden
+                    >
+                        <h3>Код підтверджено</h3>
+
+                        <p id="session-start-description">
+                            Ви можете перейти до наступного етапу.
+                        </p>
+
+                        <button
+                            type="button"
+                            id="continue-session-button"
+                            class="session-entry-button"
+                        >
+                            Перейти до тестування
+                        </button>
+                    </div>
+
+                </div>
+
+                <div id="session-error" hidden>
+                    <h1>Не вдалося відкрити тестування</h1>
+
+                    <p
+                        id="session-error-message"
+                        class="session-entry-subtitle"
+                    >
+                        Перевірте посилання або поверніться до кабінету.
+                    </p>
+
+                    <a
+                        href="dashboard.html"
+                        class="session-entry-button"
+                        style="display:block; box-sizing:border-box; text-align:center; text-decoration:none;"
+                    >
+                        Повернутися до кабінету
+                    </a>
+                </div>
+
+            </section>
+
+        </div>
+    </main>
+
+    <script type="module" src="../js/student/session-entry.js"></script>
+
+</body>
+</html>

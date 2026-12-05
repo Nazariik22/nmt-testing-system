@@ -71,7 +71,9 @@ let selectedSubject = "";
 
 let editingTestId = null;
 let existingTestStatus = "draft";
-
+let originalTeacherId = null;
+let originalCreatedBy = null;
+let originalOwnerRole = null;
 let isSaving = false;
 let isEditorReady = false;
 
@@ -173,7 +175,7 @@ function updateSidebar(profile) {
 
     if (!profile) return;
 
-    const fullName = profile.fullName || profile.username || "Учитель";
+    const fullName = profile.fullName || profile.username || (currentRole === "admin" ? "Адміністратор" : "Учитель");
 
     if (sidebarName) {
         sidebarName.textContent = fullName;
@@ -2226,7 +2228,7 @@ questionsContainer.addEventListener("change", (event) => {
     }
 
     updateQuestionProgress();
-updateSaveButton();
+    updateSaveButton();
 });
 
 
@@ -2464,7 +2466,22 @@ async function loadExistingTest() {
     }
 
     const test = snapshot.data();
+    // Зберігаємо початкові дані про авторство.
+    // Адміністратор може редагувати чужий тест,
+    // але не повинен ставати його початковим автором.
+    originalTeacherId =
+        test.teacherId ||
+        test.createdBy ||
+        null;
 
+    originalCreatedBy =
+        test.createdBy ||
+        test.teacherId ||
+        null;
+
+    originalOwnerRole =
+        test.ownerRole ||
+        null;
     if (
         currentRole === "teacher" &&
         test.teacherId !== currentUser.uid
@@ -2603,14 +2620,20 @@ if (previewButton) {
                 JSON.stringify(previewData)
             );
 
+            const previewPage = currentRole === "admin"
+                ? "../teacher/preview-test.html"
+                : "preview-test.html";
+
             const previewUrl = new URL(
-                "preview-test.html",
+                previewPage,
                 window.location.href
             );
-
             previewUrl.searchParams.set("source", "local");
             previewUrl.searchParams.set("key", previewKey);
-
+            previewUrl.searchParams.set(
+                "returnTo",
+                window.location.pathname + window.location.search
+            );
             const previewWindow = window.open(
                 previewUrl.href,
                 "_blank"
@@ -2647,25 +2670,25 @@ publishButton.addEventListener("click", publishTest);
 async function saveTest(targetStatus = "draft") {
 
     if (isSaving) return;
-if (targetStatus === "published") {
+    if (targetStatus === "published") {
 
-    const errors = validateTestForPublishing();
+        const errors = validateTestForPublishing();
 
-    if (errors.length > 0) {
+        if (errors.length > 0) {
 
-        showMessage(
-            "Тест не пройшов перевірку перед публікацією.",
-            "error"
-        );
+            showMessage(
+                "Тест не пройшов перевірку перед публікацією.",
+                "error"
+            );
 
-        alert(
-            "Не вдалося опублікувати тест:\n\n" +
-            errors.join("\n")
-        );
+            alert(
+                "Не вдалося опублікувати тест:\n\n" +
+                errors.join("\n")
+            );
 
-        return false;
+            return false;
+        }
     }
-}
     const title = titleInput.value.trim();
 
     const description = descriptionInput.value.trim();
@@ -2700,12 +2723,10 @@ if (targetStatus === "published") {
         currentRole === "teacher" &&
         !teacherSubjects.includes(subject)
     ) {
-
         showMessage(
             "Вам не призначено цей предмет.",
             "error"
         );
-
         return;
     }
 
@@ -2718,33 +2739,23 @@ if (targetStatus === "published") {
 
         return;
     }
-
     const structure = getSubjectStructure(subject);
-
     if (
         !structure ||
         questions.length !== structure.totalQuestions
     ) {
-
         showMessage(
             "Кількість завдань не відповідає структурі предмета.",
             "error"
         );
-
         return;
     }
-
-    // Чернетку можна зберігати навіть частково заповненою.
-
     const completedCount = questions.filter(
         question => getQuestionIsFilled(question)
     ).length;
-
     isSaving = true;
-
     saveButton.disabled = true;
     saveButton.textContent = "Збереження...";
-
     if (publishButton) {
         publishButton.disabled = true;
 
@@ -2760,69 +2771,62 @@ if (targetStatus === "published") {
         );
 
         const testData = {
-
-            title,
-
-            description,
-
-            subject,
-
             teacherId: currentRole === "teacher"
                 ? currentUser.uid
-                : currentProfile?.uid || currentUser.uid,
-
+                : (
+                    editingTestId
+                        ? originalTeacherId || currentUser.uid
+                        : currentUser.uid
+                ),
             createdBy: currentRole === "teacher"
                 ? currentUser.uid
-                : currentUser.uid,
-
-            ownerRole: currentRole,
-
+                : (
+                    editingTestId
+                        ? originalCreatedBy || originalTeacherId || currentUser.uid
+                        : currentUser.uid
+                ),
+            ownerRole: currentRole === "teacher"
+                ? "teacher"
+                : (
+                    editingTestId
+                        ? originalOwnerRole || (
+                            originalTeacherId &&
+                                originalTeacherId !== currentUser.uid
+                                ? "teacher" : "admin"
+                        )
+                        : "admin"
+                ),
+            updatedBy: currentUser.uid,
+            updatedByRole: currentRole,
             status: targetStatus,
-
             structureVersion: 1,
-
             questionCount: questions.length,
-
             completedQuestionCount: completedCount,
-
             questions: savedQuestions,
-
             updatedAt: serverTimestamp()
         };
-
-
         if (editingTestId) {
-
             const testRef = doc(
                 db,
                 "tests",
                 editingTestId
             );
-
             await updateDoc(testRef, testData);
-
         } else {
-
             testData.createdAt = serverTimestamp();
-
             const newTest = await addDoc(
                 collection(db, "tests"),
                 testData
             );
-
             editingTestId = newTest.id;
-
             const newUrl = new URL(window.location.href);
-
             newUrl.searchParams.set("id", editingTestId);
-
             window.history.replaceState(
                 {},
                 "",
                 newUrl
             );
         }
-
         existingTestStatus = targetStatus;
 
         if (targetStatus === "published") {
@@ -2859,9 +2863,6 @@ if (targetStatus === "published") {
         updateSaveButton();
     }
 }
-// =====================================================
-// ПУБЛІКАЦІЯ ТЕСТУ
-// =====================================================
 
 async function publishTest() {
     if (isSaving || !isEditorReady) return;
@@ -2873,24 +2874,16 @@ async function publishTest() {
             "Тест ще не готовий до публікації. Перевірте заповнення завдань.",
             "error"
         );
-
         console.warn("Помилки перед публікацією:", errors);
-
         alert(
             "Не вдалося опублікувати тест.\n\n" +
             errors.join("\n")
         );
-
         return;
     }
-
-    const confirmed = window.confirm(
-        "Ви впевнені, що хочете опублікувати цей тест?\n\n" +
-        "Після публікації вчитель не зможе редагувати його у поточній версії редактора."
-    );
-
+    const confirmationText = currentRole === "admin" ? "Ви впевнені, що хочете опублікувати цей тест?" : "Ви впевнені, що хочете опублікувати цей тест?\n\n" + "Після публікації вчитель не зможе редагувати його у поточній версії редактора.";
+    const confirmed = window.confirm(confirmationText);
     if (!confirmed) return;
-
     const success = await saveTest("published");
 
     if (success) {
@@ -2898,49 +2891,22 @@ async function publishTest() {
     }
 }
 
-// =====================================================
-// СКИДАННЯ РЕДАКТОРА
-// =====================================================
-
 function resetEditor() {
-
     selectedSubject = "";
-
     questions = [];
-
     structureEmpty.hidden = false;
-
     structureContent.hidden = true;
-
     questionsEmpty.hidden = false;
-
     questionsContainer.innerHTML = "";
-
     structureSummary.innerHTML = "";
-
     structureTypes.innerHTML = "";
-
     const progress = document.getElementById("questionsProgress");
-
     if (progress) {
         progress.remove();
     }
-
     closeImageModal();
 }
-
-
-// =====================================================
-// ВИЗНАЧЕННЯ РЕЖИМУ РЕДАГУВАННЯ
-// =====================================================
-
 const urlParams = new URLSearchParams(window.location.search);
-
 editingTestId = urlParams.get("id");
-
-
-// =====================================================
-// ПОЧАТКОВИЙ СТАН
-// =====================================================
 
 setSaveButtonState(true);

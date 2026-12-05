@@ -226,38 +226,7 @@
     </div>
 
 
-    <!-- Логіка повернення на попередню сторінку -->
-    <script>
-        document.querySelectorAll("[data-preview-back]").forEach(button => {
-
-            button.addEventListener("click", function (event) {
-
-                event.preventDefault();
-
-                // Перевіряємо, чи є попередня сторінка в історії
-                if (window.history.length > 1 && document.referrer) {
-
-                    try {
-                        const previousUrl = new URL(document.referrer);
-
-                        // Повертаємося назад лише в межах цього сайту
-                        if (previousUrl.origin === window.location.origin) {
-                            window.history.back();
-                            return;
-                        }
-
-                    } catch (error) {
-                        console.warn("Не вдалося визначити попередню сторінку.");
-                    }
-                }
-
-                // Запасний маршрут, якщо попередньої сторінки немає
-                window.location.href = "tests.html";
-
-            });
-
-        });
-    </script>
+   
 
 
     <!-- Основний JavaScript попереднього перегляду -->

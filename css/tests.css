@@ -1,5 +1,7 @@
 
-/* ===== БАНК ТЕСТІВ ===== */
+/* =====================================================
+   БАНК ТЕСТІВ — NMT SYSTEM
+   ===================================================== */
 
 /* Вступний блок */
 
@@ -8,24 +10,26 @@
     justify-content: space-between;
     align-items: center;
     gap: 20px;
-    padding: 24px 26px;
-    margin-bottom: 26px;
+    padding: 25px 28px;
+    margin-bottom: 22px;
     background: #fff;
     border: 1px solid #e9edf3;
-    border-radius: 10px;
+    border-radius: 12px;
+    box-shadow: 0 2px 7px rgba(30,50,80,0.025);
 }
 
 .tests-intro-text h2 {
     margin: 0 0 8px;
     color: #1d304b;
-    font-size: 17px;
+    font-size: 19px;
 }
 
 .tests-intro-text p {
+    max-width: 600px;
     margin: 0;
     color: #8793a5;
     font-size: 12px;
-    line-height: 1.6;
+    line-height: 1.7;
 }
 
 /* Кнопка створення */
@@ -34,8 +38,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 12px 18px;
+    gap: 9px;
+    padding: 12px 19px;
     border: none;
     border-radius: 8px;
     background: #285581;
@@ -44,30 +48,115 @@
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
-    transition: background 0.2s, transform 0.2s;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
 .create-test-btn:hover {
     background: #18385e;
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(24,56,94,0.16);
+}
+
+.create-test-btn:active {
+    transform: translateY(0);
 }
 
 .create-test-btn span {
-    font-size: 18px;
+    font-size: 19px;
     line-height: 1;
 }
 
-/* Панель пошуку та фільтрів */
+/* =====================================================
+   СТАТИСТИКА
+   ===================================================== */
+
+.tests-statistics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.tests-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+    padding: 19px 21px;
+    background: #fff;
+    border: 1px solid #e9edf3;
+    border-radius: 11px;
+    box-shadow: 0 2px 7px rgba(30,50,80,0.025);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.tests-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(30,50,80,0.06);
+}
+
+.tests-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    font-size: 21px;
+    font-weight: 600;
+}
+
+.tests-stat-icon.blue {
+    background: #e7efff;
+    color: #3564b5;
+}
+
+.tests-stat-icon.orange {
+    background: #fff0df;
+    color: #d18129;
+}
+
+.tests-stat-icon.green {
+    background: #e3f6ed;
+    color: #289466;
+}
+
+.tests-stat-card > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.tests-stat-card span {
+    color: #758398;
+    font-size: 12px;
+}
+
+.tests-stat-card strong {
+    color: #203754;
+    font-size: 24px;
+    line-height: 1.1;
+}
+
+/* =====================================================
+   ПАНЕЛЬ ПОШУКУ ТА ФІЛЬТРІВ
+   ===================================================== */
 
 .tests-toolbar {
     padding: 22px;
     background: #fff;
     border: 1px solid #e9edf3;
-    border-radius: 10px;
+    border-radius: 12px;
+    box-shadow: 0 2px 7px rgba(30,50,80,0.025);
 }
 
 .tests-toolbar-heading {
-    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 19px;
 }
 
 .tests-toolbar-heading h2 {
@@ -81,6 +170,37 @@
     color: #8793a5;
     font-size: 12px;
 }
+
+/* Кнопка оновлення */
+
+.refresh-tests-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 13px;
+    border: 1px solid #dce5ef;
+    border-radius: 7px;
+    background: #fff;
+    color: #426181;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.2s;
+}
+
+.refresh-tests-btn:hover {
+    background: #edf3fa;
+    border-color: #c5d5e8;
+}
+
+.refresh-tests-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* Фільтри */
 
 .tests-filters {
     display: grid;
@@ -99,6 +219,7 @@
     border-radius: 8px;
     background: #fff;
     box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .filter-search span {
@@ -134,15 +255,28 @@
     color: #344054;
     font-size: 13px;
     cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .filter-search:focus-within,
 .tests-filters select:focus {
     border-color: #3978d6;
-    box-shadow: 0 0 0 3px rgba(57, 120, 214, 0.1);
+    box-shadow: 0 0 0 3px rgba(57,120,214,0.1);
 }
 
-/* Список тестів */
+/* Лічильник результатів */
+
+.tests-results-info {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 15px;
+    color: #8793a5;
+    font-size: 11px;
+}
+
+/* =====================================================
+   СПИСОК ТЕСТІВ
+   ===================================================== */
 
 .tests-section {
     margin-top: 22px;
@@ -154,7 +288,9 @@
     gap: 12px;
 }
 
-/* Повідомлення про відсутність тестів */
+/* =====================================================
+   ПОВІДОМЛЕННЯ
+   ===================================================== */
 
 .tests-empty {
     display: flex;
@@ -166,16 +302,29 @@
     box-sizing: border-box;
     background: #fff;
     border: 1px solid #e9edf3;
-    border-radius: 10px;
+    border-radius: 11px;
     color: #8793a5;
     text-align: center;
     font-size: 13px;
 }
 
-.tests-empty h3 {
-    margin: 0 0 8px;
+.tests-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 13px;
+    border-radius: 13px;
+    background: #edf3fa;
+    color: #6b87a8;
+    font-size: 25px;
+}
+
+.tests-empty strong {
+    margin-bottom: 7px;
     color: #344054;
-    font-size: 17px;
+    font-size: 15px;
 }
 
 .tests-empty p {
@@ -185,23 +334,26 @@
     line-height: 1.6;
 }
 
-/* Картка тесту */
+/* =====================================================
+   КАРТКА ТЕСТУ
+   ===================================================== */
 
 .test-card {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    padding: 19px 22px;
+    padding: 20px 22px;
     background: #fff;
     border: 1px solid #e9edf3;
-    border-radius: 10px;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    border-radius: 11px;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .test-card:hover {
     border-color: #d5dfeb;
-    box-shadow: 0 4px 14px rgba(30, 50, 80, 0.05);
+    box-shadow: 0 5px 15px rgba(30,50,80,0.055);
+    transform: translateY(-1px);
 }
 
 .test-card-info {
@@ -209,27 +361,45 @@
     min-width: 0;
 }
 
+/* Назва та статус */
+
+.test-card-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
 .test-card-info h3 {
-    margin: 0 0 10px;
+    margin: 0;
     color: #263b57;
     font-size: 15px;
     font-weight: 600;
+    line-height: 1.5;
 }
+
+/* Метадані */
 
 .test-card-meta {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px 18px;
+    gap: 9px 18px;
     color: #8793a5;
     font-size: 11px;
 }
 
-.test-card-actions {
-    display: flex;
+.test-meta-item {
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
+    gap: 6px;
+    line-height: 1.5;
+}
+
+.meta-icon {
+    color: #91a2b7;
+    font-size: 14px;
 }
 
 /* Статуси */
@@ -241,6 +411,7 @@
     border-radius: 20px;
     font-size: 10px;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .test-status.draft {
@@ -253,23 +424,38 @@
     color: #289466;
 }
 
-/* Кнопки картки */
+/* =====================================================
+   КНОПКИ КАРТКИ
+   ===================================================== */
+
+.test-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
 
 .test-action-btn {
-    padding: 9px 13px;
+    padding: 9px 14px;
     border: 1px solid #dce2ea;
     border-radius: 7px;
     background: #fff;
-    color: #f2f3f6;
+    color: #355779;
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
-    transition: 0.2s;
+    white-space: nowrap;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
 
 .test-action-btn:hover {
     background: #edf3fa;
     border-color: #cbd8e7;
+}
+
+.test-action-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
 }
 
 .test-action-btn.delete {
@@ -282,9 +468,35 @@
     border-color: #e8b7b2;
 }
 
-/* Адаптивність */
+/* Фокус клавіатури */
+
+.create-test-btn:focus-visible,
+.refresh-tests-btn:focus-visible,
+.test-action-btn:focus-visible {
+    outline: 3px solid rgba(57,120,214,0.25);
+    outline-offset: 2px;
+}
+
+/* =====================================================
+   АНІМАЦІЯ
+   ===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .test-card,
+    .tests-stat-card,
+    .create-test-btn,
+    .test-action-btn,
+    .refresh-tests-btn {
+        transition: none;
+    }
+}
+
+/* =====================================================
+   АДАПТИВНІСТЬ
+   ===================================================== */
 
 @media (max-width: 1100px) {
+
     .tests-filters {
         grid-template-columns: 1fr 1fr;
     }
@@ -292,9 +504,23 @@
     .filter-search {
         grid-column: 1 / -1;
     }
+
+}
+
+@media (max-width: 900px) {
+
+    .tests-statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tests-stat-card:last-child {
+        grid-column: 1 / -1;
+    }
+
 }
 
 @media (max-width: 800px) {
+
     .tests-intro {
         align-items: flex-start;
         flex-direction: column;
@@ -312,11 +538,30 @@
     .test-card-actions {
         width: 100%;
     }
+
+    .test-action-btn {
+        flex: 1;
+    }
+
 }
 
 @media (max-width: 550px) {
+
+    .tests-intro {
+        padding: 20px;
+    }
+
     .tests-toolbar {
         padding: 17px;
+    }
+
+    .tests-toolbar-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .refresh-tests-btn {
+        width: 100%;
     }
 
     .tests-filters {
@@ -327,15 +572,40 @@
         grid-column: auto;
     }
 
-    .tests-intro {
-        padding: 20px;
+    .tests-statistics {
+        grid-template-columns: 1fr;
+        gap: 11px;
+    }
+
+    .tests-stat-card:last-child {
+        grid-column: auto;
+    }
+
+    .tests-stat-card {
+        padding: 16px;
     }
 
     .test-card {
-        padding: 16px;
+        padding: 17px;
+    }
+
+    .test-card-title-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .test-card-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
     }
 
     .test-card-actions {
         flex-wrap: wrap;
     }
+
+    .test-action-btn {
+        flex: 1 1 100px;
+    }
+
 }

@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f4f6fa">
+    <title>Тестування | NMT System</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/student.css">
+    <link rel="stylesheet" href="../css/test-runner.css">
+</head>
+<body class="test-runner-page">
+
+    <button
+        type="button"
+        id="runner-formulas-toggle"
+        class="runner-formulas-toggle"
+        aria-expanded="false"
+        aria-controls="runner-formulas-panel"
+        hidden>
+        Довідник формул
+    </button>
+
+    <aside
+        id="runner-formulas-panel"
+        class="runner-formulas-panel"
+        aria-label="Довідник формул"
+        hidden>
+        <div class="runner-formulas-header">
+            <h2 id="runner-formulas-title">Довідник формул</h2>
+            <button
+                type="button"
+                id="runner-formulas-close"
+                class="runner-formulas-close"
+                aria-label="Закрити довідник">
+                &times;
+            </button>
+        </div>
+
+        <div id="runner-formulas-content" class="runner-formulas-content">
+            <iframe
+                id="runner-formulas-frame"
+                title="Довідкові матеріали"
+                src="">
+            </iframe>
+
+            <p id="runner-formulas-empty" hidden>
+                Для цього предмета довідкові матеріали не передбачені.
+            </p>
+        </div>
+    </aside>
+
+    <main class="runner-main">
+
+        <header class="runner-header">
+            <div class="runner-header-info">
+                <h1 id="runner-session-title">Тестування</h1>
+                <p id="runner-session-description"></p>
+            </div>
+
+            <div class="runner-header-actions">
+                <button type="button" id="runner-fullscreen" class="runner-fullscreen-toggle">
+    Повноекранний режим
+</button>
+            </div>
+        </header>
+
+        <section id="runner-loading" class="runner-loading">
+            <div class="runner-loader"></div>
+            <p>Завантаження тестування...</p>
+        </section>
+
+        <section id="runner-error" class="runner-error" hidden>
+            <h2>Не вдалося відкрити тестування</h2>
+            <p id="runner-error-message"></p>
+        </section>
+
+        <section id="runner-placeholder" class="runner-placeholder" hidden>
+            <div class="runner-placeholder-content">
+                <h2>Тестування</h2>
+                <p>Підготовка завдань...</p>
+            </div>
+        </section>
+
+        <section id="runner-workspace" class="runner-workspace" hidden>
+            <div id="runner-workspace-content"></div>
+        </section>
+
+    </main>
+
+    <script type="module" src="../js/student/test-runner.js"></script>
+
+</body>
+</html>

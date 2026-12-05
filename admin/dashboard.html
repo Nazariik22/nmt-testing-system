@@ -46,11 +46,10 @@
                     <span>Банк тестів</span>
                 </a>
 
-                <div class="nav-link disabled">
+                <a href="test-sessions.html" class="nav-link">
                     <span class="nav-icon">◷</span>
                     <span>Тестування</span>
-                    <span class="nav-soon">Згодом</span>
-                </div>
+                </a>
 
                 <div class="nav-link disabled">
                     <span class="nav-icon">▥</span>
@@ -112,12 +111,13 @@
             </section>
 
             <section class="stats-grid">
+
                 <article class="stat-card">
                     <div class="stat-icon blue">♙</div>
                     <div class="stat-content">
                         <span>Користувачі</span>
-                        <strong>—</strong>
-                        <small>Учні та вчителі</small>
+                        <strong id="stat-users">—</strong>
+                        <small>Усі облікові записи</small>
                     </div>
                 </article>
 
@@ -125,7 +125,7 @@
                     <div class="stat-icon purple">▤</div>
                     <div class="stat-content">
                         <span>Класи</span>
-                        <strong>—</strong>
+                        <strong id="stat-classes">—</strong>
                         <small>Створені класи</small>
                     </div>
                 </article>
@@ -134,8 +134,8 @@
                     <div class="stat-icon orange">▧</div>
                     <div class="stat-content">
                         <span>Тести</span>
-                        <strong>—</strong>
-                        <small>Банк тестових завдань</small>
+                        <strong id="stat-tests">—</strong>
+                        <small>У банку тестів</small>
                     </div>
                 </article>
 
@@ -143,10 +143,11 @@
                     <div class="stat-icon green">◷</div>
                     <div class="stat-content">
                         <span>Тестування</span>
-                        <strong>—</strong>
-                        <small>Проведені тестування</small>
+                        <strong id="stat-testing">—</strong>
+                        <small>Модуль ще розробляється</small>
                     </div>
                 </article>
+
             </section>
 
             <section class="dashboard-bottom-grid">
@@ -160,29 +161,37 @@
                     </div>
 
                     <div class="quick-actions">
-                        <div class="quick-action">
+
+                        <a href="users.html" class="quick-action">
                             <span class="quick-action-icon">♙</span>
                             <div>
                                 <strong>Користувачі</strong>
-                                <p>Облікові записи учнів і вчителів</p>
+                                <p>Облікові записи учнів, учителів та адміністраторів</p>
                             </div>
-                        </div>
+                        </a>
 
-                        <div class="quick-action">
+                        <a href="classes.html" class="quick-action">
                             <span class="quick-action-icon">▤</span>
                             <div>
                                 <strong>Класи</strong>
                                 <p>Створення класів та списки учнів</p>
                             </div>
-                        </div>
+                        </a>
 
-                        <div class="quick-action">
+                        <a href="tests.html" class="quick-action">
+                            <span class="quick-action-icon">▧</span>
+                            <div>
+                                <strong>Банк тестів</strong>
+                                <p>Створення та керування тестами</p>
+                            </div>
+                        </a>
+                        <a href="test-sessions.html" class="quick-action">
                             <span class="quick-action-icon">◷</span>
                             <div>
                                 <strong>Тестування</strong>
-                                <p>Формування та запуск НМТ</p>
+                                <p>Планування та проведення тестувань для класів</p>
                             </div>
-                        </div>
+                        </a>
                     </div>
                 </article>
 
@@ -195,10 +204,15 @@
                     </div>
 
                     <div class="system-status">
-                        <span class="status-indicator"></span>
+                        <span class="status-indicator" id="system-status-indicator"></span>
+
                         <div>
-                            <strong>Авторизація активна</strong>
-                            <p>Ви увійшли як адміністратор</p>
+                            <strong id="system-status-title">
+                                Перевірка підключення...
+                            </strong>
+                            <p id="system-status-description">
+                                Очікування підтвердження авторизації
+                            </p>
                         </div>
                     </div>
 
@@ -224,6 +238,7 @@
     </div>
 
     <script type="module" src="../js/admin/dashboard.js"></script>
+
 </body>
 
 </html>

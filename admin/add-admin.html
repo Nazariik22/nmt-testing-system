@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Додати адміністратора | NMT System</title>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/import-students.css">
+    <link rel="stylesheet" href="../css/teacher-forms.css">
+</head>
+
+<body>
+
+    <main class="teacher-form-page">
+
+        <div class="teacher-form-container">
+
+            <a href="users.html" class="back-link">
+                ← Повернутися до користувачів
+            </a>
+
+            <div class="teacher-form-header">
+                <h1>Додавання адміністратора</h1>
+                <p>
+                    Створення нового облікового запису адміністратора системи.
+                </p>
+            </div>
+
+            <form id="admin-form" class="teacher-form">
+
+                <div class="form-section">
+                    <h2>Особисті дані</h2>
+
+                    <div class="form-group">
+                        <label for="surname">Прізвище *</label>
+                        <input
+                            type="text"
+                            id="surname"
+                            name="surname"
+                            placeholder="Введіть прізвище"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="first-name">Ім'я *</label>
+                        <input
+                            type="text"
+                            id="first-name"
+                            name="first-name"
+                            placeholder="Введіть ім'я"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="patronymic">По батькові</label>
+                        <input
+                            type="text"
+                            id="patronymic"
+                            name="patronymic"
+                            placeholder="Введіть по батькові"
+                        >
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Дані для входу</h2>
+
+                    <div class="form-group">
+                        <label for="username">Логін *</label>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="Наприклад: admin2"
+                            autocomplete="off"
+                            required
+                        >
+                        <small>
+                            Латинські літери, цифри, крапка, дефіс або
+                            нижнє підкреслення. Від 3 до 30 символів.
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Пароль *</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Введіть пароль"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <small>
+                            Мінімальна довжина пароля — 6 символів.
+                        </small>
+                    </div>
+                </div>
+
+                <div
+                    id="form-message"
+                    class="form-message"
+                    role="alert"
+                    aria-live="polite"
+                    hidden
+                ></div>
+
+                <div class="form-actions">
+                    <button
+                        type="submit"
+                        id="submit-button"
+                        class="submit-button"
+                        disabled
+                    >
+                        Створити адміністратора
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+    <script type="module" src="../js/admin/add-admin.js"></script>
+
+</body>
+</html>
