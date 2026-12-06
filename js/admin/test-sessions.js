@@ -1,9 +1,6 @@
 
 import { auth, db } from "../config/firebase.js";
-import {
-    onAuthStateChanged,
-    signOut
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import {
     collection,
     getDocs,
@@ -31,6 +28,7 @@ const sessionClass = document.getElementById("session-class");
 const sessionDate = document.getElementById("session-date");
 const sessionTime = document.getElementById("session-time");
 const subjectSlots = document.getElementById("subject-slots");
+const addSubjectButton = document.getElementById("add-subject-button");
 const blocksSettings = document.getElementById("blocks-settings");
 const accessCodeElement = document.getElementById("access-code");
 const generateCodeButton = document.getElementById("generate-code-button");
@@ -44,22 +42,17 @@ let availableClasses = [];
 let availableTests = [];
 let accessCode = "";
 
-const MAX_SUBJECTS = 4;
 const MAX_BLOCKS = 4;
 const CODE_CHARACTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, character => {
-        const entities = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        };
-
-        return entities[character];
-    });
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
 }
 
 function showMessage(message, type = "error") {
@@ -76,25 +69,21 @@ function getLocalDateString(date = new Date()) {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
-
     return `${year}-${month}-${day}`;
 }
 
 function shuffleArray(array) {
     const result = [...array];
-
     for (let i = result.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [result[i], result[j]] = [result[j], result[i]];
     }
-
     return result;
 }
 
 function generateAccessCode() {
     const randomValues = new Uint32Array(8);
     crypto.getRandomValues(randomValues);
-
     return Array.from(randomValues, value =>
         CODE_CHARACTERS[value % CODE_CHARACTERS.length]
     ).join("");
@@ -107,32 +96,44 @@ function refreshAccessCode() {
 
 generateCodeButton.addEventListener("click", refreshAccessCode);
 
+function getSubjectSlotState() {
+    return [...subjectSlots.querySelectorAll(".subject-slot")].map(slot => ({
+        testId: slot.querySelector(".test-select")?.value || "",
+        blockNumber: slot.querySelector(".block-select")?.value || "1",
+        selectionType: slot.querySelector(".selection-type-select")?.value || "required"
+    }));
+}
+
 function getSelectedSubjects() {
     const selected = [];
 
-    for (let index = 1; index <= MAX_SUBJECTS; index++) {
-        const select = document.getElementById(`test-select-${index}`);
+    subjectSlots.querySelectorAll(".subject-slot").forEach((slot, index) => {
+        const select = slot.querySelector(".test-select");
+        const blockSelect = slot.querySelector(".block-select");
+        const selectionSelect = slot.querySelector(".selection-type-select");
 
-        if (!select || !select.value) continue;
+        if (!select?.value) return;
 
         const test = availableTests.find(item => item.id === select.value);
+        if (!test) return;
 
-        if (!test) continue;
-
-        const blockSelect = document.getElementById(`block-select-${index}`);
+        const blockNumber = Number(blockSelect?.value || 1);
 
         selected.push({
             testId: test.id,
             title: test.title,
             subject: test.subject,
-            slot: index,
-            blockNumber: Number(blockSelect?.value || 1),
+            slot: index + 1,
+            blockNumber,
+            selectionType: blockNumber === 2
+                ? selectionSelect?.value || "required"
+                : "required",
             questionCount: Array.isArray(test.questions)
                 ? test.questions.length
                 : Number(test.questionCount || 0),
             testData: test
         });
-    }
+    });
 
     return selected;
 }
@@ -155,24 +156,18 @@ async function loadClasses() {
     availableClasses.forEach(classItem => {
         const option = document.createElement("option");
         option.value = classItem.id;
-        option.textContent =
-            `${classItem.name} (${classItem.academicYear || "навчальний рік"})`;
-
+        option.textContent = `${classItem.name} (${classItem.academicYear || "навчальний рік"})`;
         sessionClass.appendChild(option);
     });
 
     if (availableClasses.length === 0) {
-        sessionClass.innerHTML =
-            '<option value="">Немає активних класів</option>';
+        sessionClass.innerHTML = '<option value="">Немає активних класів</option>';
     }
 }
 
 async function loadTests() {
     const testsSnapshot = await getDocs(
-        query(
-            collection(db, "tests"),
-            orderBy("title")
-        )
+        query(collection(db, "tests"), orderBy("title"))
     );
 
     availableTests = testsSnapshot.docs
@@ -189,63 +184,85 @@ async function loadTests() {
         )
         .sort((a, b) => {
             const subjectCompare = a.subject.localeCompare(b.subject, "uk");
-
             if (subjectCompare !== 0) return subjectCompare;
-
             return a.title.localeCompare(b.title, "uk");
         });
 
-    renderSubjectSlots();
+    renderSubjectSlots([{ testId: "", blockNumber: "1", selectionType: "required" }]);
 }
 
-function renderSubjectSlots() {
+function renderSubjectSlots(savedSlots = null) {
+    const slots = savedSlots || getSubjectSlotState();
+
+    if (slots.length === 0) {
+        slots.push({ testId: "", blockNumber: "1", selectionType: "required" });
+    }
+
     subjectSlots.innerHTML = "";
 
-    for (let index = 1; index <= MAX_SUBJECTS; index++) {
+    const options = availableTests.map(test => `
+        <option value="${escapeHTML(test.id)}">
+            ${escapeHTML(test.subject)} — ${escapeHTML(test.title)}
+        </option>
+    `).join("");
+
+    slots.forEach((saved, index) => {
+        const blockNumber = Number(saved.blockNumber || 1);
+        const showSelectionType = blockNumber === 2;
+
         const slot = document.createElement("div");
         slot.className = "subject-slot";
-
-        const options = availableTests.map(test => `
-            <option value="${escapeHTML(test.id)}">
-                ${escapeHTML(test.subject)} — ${escapeHTML(test.title)}
-            </option>
-        `).join("");
+        slot.dataset.slot = String(index + 1);
 
         slot.innerHTML = `
             <div class="subject-slot-header">
-                <strong>Предмет ${index}</strong>
+                <strong>Предмет ${index + 1}</strong>
                 <button
                     type="button"
                     class="remove-test"
-                    data-clear-slot="${index}"
+                    data-remove-slot="${index}"
+                    ${slots.length === 1 ? "disabled" : ""}
                 >
-                    Очистити
+                    Видалити
                 </button>
             </div>
-
-            <label for="test-select-${index}">Опублікований тест</label>
-
-            <select id="test-select-${index}" class="test-select">
-                <option value="">Не обрано</option>
+            <label for="test-select-${index + 1}">Опублікований тест</label>
+            <select id="test-select-${index + 1}" class="test-select">
+                <option value="">Оберіть тест</option>
                 ${options}
             </select>
-
-            <label for="block-select-${index}">Блок тестування</label>
-
-            <select id="block-select-${index}" class="block-select">
+            <label for="block-select-${index + 1}">Блок тестування</label>
+            <select id="block-select-${index + 1}" class="block-select">
                 <option value="1">Блок 1</option>
                 <option value="2">Блок 2</option>
                 <option value="3">Блок 3</option>
                 <option value="4">Блок 4</option>
             </select>
+            ${showSelectionType ? `
+                <label for="selection-type-${index + 1}">Тип предмета</label>
+                <select id="selection-type-${index + 1}" class="selection-type-select">
+                    <option value="required">Обов’язковий</option>
+                    <option value="optional">На вибір учня</option>
+                </select>
+                <p class="muted-text">Учень зможе обрати один предмет серед усіх предметів другого блоку, позначених як «На вибір учня».</p>
+            ` : ""}
         `;
 
         subjectSlots.appendChild(slot);
-    }
+        slot.querySelector(".test-select").value = saved.testId || "";
+        slot.querySelector(".block-select").value = String(blockNumber);
+
+        const selectionSelect = slot.querySelector(".selection-type-select");
+        if (selectionSelect) {
+            selectionSelect.value = saved.selectionType === "optional"
+                ? "optional"
+                : "required";
+        }
+    });
 
     if (!subjectSlots.dataset.listenersAttached) {
         subjectSlots.addEventListener("change", handleSubjectChange);
-        subjectSlots.addEventListener("click", handleClearSlot);
+        subjectSlots.addEventListener("click", handleSubjectSlotClick);
         subjectSlots.dataset.listenersAttached = "true";
     }
 
@@ -257,47 +274,69 @@ function handleSubjectChange(event) {
 
     if (
         !target.classList.contains("test-select") &&
-        !target.classList.contains("block-select")
-    ) {
-        return;
-    }
+        !target.classList.contains("block-select") &&
+        !target.classList.contains("selection-type-select")
+    ) return;
 
-    if (target.classList.contains("test-select")) {
-        const selected = getSelectedSubjects();
-        const subjectNames = selected.map(item => item.subject);
+    if (target.classList.contains("test-select") && target.value) {
+        const currentSlot = target.closest(".subject-slot");
+        const otherSlots = [...subjectSlots.querySelectorAll(".subject-slot")]
+            .filter(slot => slot !== currentSlot);
 
-        const duplicates = subjectNames.filter(
-            (subject, index) => subjectNames.indexOf(subject) !== index
+        const duplicateTest = otherSlots.some(slot =>
+            slot.querySelector(".test-select")?.value === target.value
         );
 
-        if (duplicates.length > 0) {
-            showMessage(
-                `Предмет «${duplicates[0]}» уже додано. Оберіть інший предмет або очистіть попередній вибір.`
-            );
+        const selectedTest = availableTests.find(item => item.id === target.value);
+        const duplicateSubject = selectedTest && otherSlots.some(slot => {
+            const testId = slot.querySelector(".test-select")?.value;
+            const test = availableTests.find(item => item.id === testId);
+            return test?.subject === selectedTest.subject;
+        });
 
+        if (duplicateTest) {
+            showMessage("Цей тест уже додано.");
+            target.value = "";
+        } else if (duplicateSubject) {
+            showMessage(`Предмет «${selectedTest.subject}» уже додано. Один предмет можна призначити лише один раз.`);
             target.value = "";
         } else {
             hideMessage();
         }
     }
 
+    if (target.classList.contains("block-select")) {
+        const slots = getSubjectSlotState();
+        renderSubjectSlots(slots);
+        return;
+    }
+
     renderBlockSettings();
 }
 
-function handleClearSlot(event) {
-    const button = event.target.closest("[data-clear-slot]");
-
+function handleSubjectSlotClick(event) {
+    const button = event.target.closest("[data-remove-slot]");
     if (!button) return;
 
-    const index = button.dataset.clearSlot;
-    const select = document.getElementById(`test-select-${index}`);
+    const slots = getSubjectSlotState();
+    const index = Number(button.dataset.removeSlot);
 
-    if (select) {
-        select.value = "";
-        renderBlockSettings();
-        hideMessage();
-    }
+    if (slots.length <= 1) return;
+
+    slots.splice(index, 1);
+    renderSubjectSlots(slots);
+    hideMessage();
 }
+
+addSubjectButton.addEventListener("click", () => {
+    const slots = getSubjectSlotState();
+    slots.push({
+        testId: "",
+        blockNumber: "1",
+        selectionType: "required"
+    });
+    renderSubjectSlots(slots);
+});
 
 function renderBlockSettings() {
     const previousValues = {};
@@ -310,11 +349,8 @@ function renderBlockSettings() {
 
     if (selected.length === 0) {
         blocksSettings.innerHTML = `
-            <p class="muted-text">
-                Спочатку оберіть тести та призначте їм блоки.
-            </p>
+            <p class="muted-text">Спочатку оберіть тести та призначте їм блоки.</p>
         `;
-
         return;
     }
 
@@ -325,29 +361,21 @@ function renderBlockSettings() {
     blocksSettings.innerHTML = usedBlocks.map((blockNumber, index) => {
         const blockSubjects = selected
             .filter(item => item.blockNumber === blockNumber)
-            .map(item => item.subject)
+            .map(item => item.selectionType === "optional"
+                ? `${item.subject} (на вибір)`
+                : item.subject)
             .join(", ");
 
         const durationId = `duration-${blockNumber}`;
         const breakId = `break-${blockNumber}`;
-
         const durationValue = previousValues[durationId] ?? "60";
         const breakValue = previousValues[breakId] ?? "10";
 
         const breakField = index < usedBlocks.length - 1
             ? `
                 <div class="form-group">
-                    <label for="${breakId}">
-                        Перерва після блоку (хвилин)
-                    </label>
-
-                    <input
-                        type="number"
-                        id="${breakId}"
-                        min="0"
-                        max="180"
-                        value="${escapeHTML(breakValue)}"
-                    >
+                    <label for="${breakId}">Перерва після блоку (хвилин)</label>
+                    <input type="number" id="${breakId}" min="0" max="180" value="${escapeHTML(breakValue)}">
                 </div>
             `
             : "";
@@ -355,30 +383,33 @@ function renderBlockSettings() {
         return `
             <div class="block-settings">
                 <h4>Блок ${blockNumber}</h4>
-
-                <p class="muted-text">
-                    ${escapeHTML(blockSubjects)}
-                </p>
-
+                <p class="muted-text">${escapeHTML(blockSubjects)}</p>
                 <div class="form-group">
-                    <label for="${durationId}">
-                        Тривалість блоку (хвилин)
-                    </label>
-
-                    <input
-                        type="number"
-                        id="${durationId}"
-                        min="1"
-                        max="300"
-                        value="${escapeHTML(durationValue)}"
-                        required
-                    >
+                    <label for="${durationId}">Тривалість блоку (хвилин)</label>
+                    <input type="number" id="${durationId}" min="1" max="300" value="${escapeHTML(durationValue)}" required>
                 </div>
-
                 ${breakField}
             </div>
         `;
     }).join("");
+}
+
+function validateSelectionTypes(selectedSubjects) {
+    const optionalSubjects = selectedSubjects.filter(item =>
+        item.blockNumber === 2 && item.selectionType === "optional"
+    );
+
+    const incorrectlyAssigned = selectedSubjects.some(item =>
+        item.blockNumber !== 2 && item.selectionType === "optional"
+    );
+
+    if (incorrectlyAssigned) {
+        throw new Error("Предмети на вибір учня можна призначати лише до другого блоку.");
+    }
+
+    if (optionalSubjects.length === 1) {
+        throw new Error("Для вибору учня додайте щонайменше два альтернативні предмети другого блоку.");
+    }
 }
 
 function buildBlocks(selectedSubjects) {
@@ -394,20 +425,13 @@ function buildBlocks(selectedSubjects) {
     if (
         blockNumbers.length === 0 ||
         blockNumbers.length > MAX_BLOCKS ||
-        blockNumbers.some((number, index) =>
-            number !== expectedNumbers[index]
-        )
+        blockNumbers.some((number, index) => number !== expectedNumbers[index])
     ) {
-        throw new Error(
-            "Нумерація блоків має бути послідовною: 1, 2, 3, 4."
-        );
+        throw new Error("Нумерація блоків має бути послідовною: 1, 2, 3, 4.");
     }
 
     return blockNumbers.map((blockNumber, index) => {
-        const durationInput = document.getElementById(
-            `duration-${blockNumber}`
-        );
-
+        const durationInput = document.getElementById(`duration-${blockNumber}`);
         const durationMinutes = Number(durationInput?.value);
 
         if (
@@ -415,15 +439,10 @@ function buildBlocks(selectedSubjects) {
             durationMinutes < 1 ||
             durationMinutes > 300
         ) {
-            throw new Error(
-                `Укажіть коректну тривалість блоку ${blockNumber} (від 1 до 300 хвилин).`
-            );
+            throw new Error(`Укажіть коректну тривалість блоку ${blockNumber} (від 1 до 300 хвилин).`);
         }
 
-        const breakInput = document.getElementById(
-            `break-${blockNumber}`
-        );
-
+        const breakInput = document.getElementById(`break-${blockNumber}`);
         const breakMinutes = index < blockNumbers.length - 1
             ? Number(breakInput?.value ?? 0)
             : 0;
@@ -433,9 +452,7 @@ function buildBlocks(selectedSubjects) {
             breakMinutes < 0 ||
             breakMinutes > 180
         ) {
-            throw new Error(
-                `Перерва після блоку ${blockNumber} має бути від 0 до 180 хвилин.`
-            );
+            throw new Error(`Перерва після блоку ${blockNumber} має бути від 0 до 180 хвилин.`);
         }
 
         return {
@@ -448,6 +465,7 @@ function buildBlocks(selectedSubjects) {
                     testId: item.testId,
                     title: item.title,
                     subject: item.subject,
+                    selectionType: item.selectionType,
                     questionCount: item.questionCount
                 }))
         };
@@ -474,7 +492,8 @@ function buildSessionData({
             testId: item.testId,
             title: item.title,
             subject: item.subject,
-            blockNumber: item.blockNumber
+            blockNumber: item.blockNumber,
+            selectionType: item.selectionType
         })),
         accessCode: uniqueCode,
         status: "scheduled",
@@ -516,18 +535,14 @@ function prepareStudentTestCopies({
 }) {
     return selectedSubjects.map(item => {
         if (!item.testData) {
-            throw new Error(
-                `Не вдалося отримати оригінал тесту «${item.title}».`
-            );
+            throw new Error(`Не вдалося отримати оригінал тесту «${item.title}».`);
         }
 
         if (
             !Array.isArray(item.testData.questions) ||
             item.testData.questions.length === 0
         ) {
-            throw new Error(
-                `Тест «${item.title}» не містить завдань.`
-            );
+            throw new Error(`Тест «${item.title}» не містить завдань.`);
         }
 
         const answerKeyQuestions = prepareAnswerKeyQuestions(
@@ -547,9 +562,7 @@ function prepareStudentTestCopies({
             !Array.isArray(studentCopy.questions) ||
             studentCopy.questions.length === 0
         ) {
-            throw new Error(
-                `Не вдалося сформувати учнівську копію тесту «${item.title}».`
-            );
+            throw new Error(`Не вдалося сформувати учнівську копію тесту «${item.title}».`);
         }
 
         const questions = studentCopy.questions.map(question => {
@@ -577,7 +590,6 @@ function prepareStudentTestCopies({
         });
 
         const copyId = `${sessionId}_${item.testId}`;
-
         const copyRef = doc(db, "sessionTestCopies", copyId);
 
         const copyData = {
@@ -631,9 +643,7 @@ sessionForm.addEventListener("submit", async event => {
         return;
     }
 
-    const classItem = availableClasses.find(
-        item => item.id === classId
-    );
+    const classItem = availableClasses.find(item => item.id === classId);
 
     if (!classItem) {
         showMessage("Оберіть коректний активний клас.");
@@ -642,8 +652,8 @@ sessionForm.addEventListener("submit", async event => {
 
     const selectedSubjects = getSelectedSubjects();
 
-    if (selectedSubjects.length < 1 || selectedSubjects.length > 4) {
-        showMessage("Оберіть від одного до чотирьох тестів.");
+    if (selectedSubjects.length < 1) {
+        showMessage("Додайте та оберіть хоча б один тест.");
         return;
     }
 
@@ -659,6 +669,7 @@ sessionForm.addEventListener("submit", async event => {
     let blocks;
 
     try {
+        validateSelectionTypes(selectedSubjects);
         blocks = buildBlocks(selectedSubjects);
     } catch (error) {
         showMessage(error.message);
@@ -682,12 +693,7 @@ sessionForm.addEventListener("submit", async event => {
 
     try {
         const sessionRef = doc(collection(db, "testSessions"));
-
-        const studentSessionRef = doc(
-            db,
-            "studentSessions",
-            sessionRef.id
-        );
+        const studentSessionRef = doc(db, "studentSessions", sessionRef.id);
 
         const preparedTests = prepareStudentTestCopies({
             sessionId: sessionRef.id,
@@ -699,7 +705,6 @@ sessionForm.addEventListener("submit", async event => {
 
         for (let attempt = 0; attempt < 10; attempt++) {
             const candidate = generateAccessCode();
-
             const accessRef = doc(db, "sessionAccess", candidate);
 
             const sessionData = buildSessionData({
@@ -711,18 +716,12 @@ sessionForm.addEventListener("submit", async event => {
                 uniqueCode: candidate
             });
 
-            const studentSessionData =
-                buildStudentSessionData(sessionData);
-
-            const accessData = buildSessionAccessData(
-                sessionRef.id,
-                classItem.id
-            );
+            const studentSessionData = buildStudentSessionData(sessionData);
+            const accessData = buildSessionAccessData(sessionRef.id, classItem.id);
 
             try {
                 await runTransaction(db, async transaction => {
-                    const existingAccess =
-                        await transaction.get(accessRef);
+                    const existingAccess = await transaction.get(accessRef);
 
                     if (existingAccess.exists()) {
                         throw new Error("ACCESS_CODE_ALREADY_EXISTS");
@@ -740,20 +739,16 @@ sessionForm.addEventListener("submit", async event => {
 
                 createdCode = candidate;
                 break;
-
             } catch (error) {
                 if (error.message === "ACCESS_CODE_ALREADY_EXISTS") {
                     continue;
                 }
-
                 throw error;
             }
         }
 
         if (!createdCode) {
-            throw new Error(
-                "Не вдалося створити унікальний код. Спробуйте ще раз."
-            );
+            throw new Error("Не вдалося створити унікальний код. Спробуйте ще раз.");
         }
 
         accessCode = createdCode;
@@ -767,27 +762,13 @@ sessionForm.addEventListener("submit", async event => {
         sessionForm.reset();
         sessionTime.value = "09:00";
         sessionDate.value = getLocalDateString();
-        accessCodeElement.textContent =
-            "Буде згенеровано під час створення";
-
-        renderSubjectSlots();
+        renderSubjectSlots([{ testId: "", blockNumber: "1", selectionType: "required" }]);
+        accessCodeElement.textContent = "Буде згенеровано під час створення";
 
         await loadSessions();
-
-        console.log("Створено тестування:", sessionRef.id);
-        console.log("Створено запис для учнів:", studentSessionRef.id);
-        console.log("Створено код доступу:", createdCode);
-        console.log("Створено учнівських копій:", preparedTests.length);
-        console.log("Створено ключів відповідей:", preparedTests.length);
-
     } catch (error) {
         console.error("Помилка створення тестування:", error);
-
-        showMessage(
-            error.message ||
-            "Не вдалося створити тестування. Перевірте правила Firestore."
-        );
-
+        showMessage(error.message || "Не вдалося створити тестування. Перевірте правила Firestore.");
     } finally {
         createSessionButton.disabled = false;
         createSessionButton.textContent = "Створити тестування";
@@ -795,9 +776,7 @@ sessionForm.addEventListener("submit", async event => {
 });
 
 function formatTimestamp(timestamp) {
-    if (!timestamp?.toDate) {
-        return "Дата не вказана";
-    }
+    if (!timestamp?.toDate) return "Дата не вказана";
 
     return timestamp.toDate().toLocaleString("uk-UA", {
         day: "2-digit",
@@ -859,9 +838,7 @@ async function deleteSession(sessionId) {
     ];
 
     if (session.accessCode) {
-        relatedReferences.push(
-            doc(db, "sessionAccess", session.accessCode)
-        );
+        relatedReferences.push(doc(db, "sessionAccess", session.accessCode));
     }
 
     const testIds = [
@@ -894,9 +871,7 @@ async function deleteSession(sessionId) {
 }
 
 async function loadSessions() {
-    sessionsList.innerHTML =
-        '<p class="muted-text">Завантаження...</p>';
-
+    sessionsList.innerHTML = '<p class="muted-text">Завантаження...</p>';
     refreshSessionsButton.disabled = true;
 
     try {
@@ -914,12 +889,7 @@ async function loadSessions() {
         }));
 
         if (sessions.length === 0) {
-            sessionsList.innerHTML = `
-                <p class="muted-text">
-                    Поки що тестування не створювалися.
-                </p>
-            `;
-
+            sessionsList.innerHTML = '<p class="muted-text">Поки що тестування не створювалися.</p>';
             return;
         }
 
@@ -932,7 +902,9 @@ async function loadSessions() {
 
         sessionsList.innerHTML = sessions.map(session => {
             const subjectNames = (session.subjects || [])
-                .map(item => item.subject)
+                .map(item => item.selectionType === "optional"
+                    ? `${item.subject} (на вибір)`
+                    : item.subject)
                 .join(", ");
 
             const plannedDate = formatTimestamp(session.plannedAt);
@@ -940,61 +912,26 @@ async function loadSessions() {
             return `
                 <article class="session-card">
                     <div>
-                        <h3>
-                            ${escapeHTML(session.title || "Тестування")}
-                        </h3>
-
-                        <p>
-                            Клас:
-                            ${escapeHTML(session.className || "—")}
-                        </p>
-
-                        <p>
-                            Дата:
-                            ${escapeHTML(plannedDate)}
-                        </p>
-
-                        <p>
-                            Предмети:
-                            ${escapeHTML(subjectNames || "—")}
-                        </p>
-
-                        <p class="session-card-code">
-                            Код: ${escapeHTML(session.accessCode || "—")}
-                        </p>
-
+                        <h3>${escapeHTML(session.title || "Тестування")}</h3>
+                        <p>Клас: ${escapeHTML(session.className || "—")}</p>
+                        <p>Дата: ${escapeHTML(plannedDate)}</p>
+                        <p>Предмети: ${escapeHTML(subjectNames || "—")}</p>
+                        <p class="session-card-code">Код: ${escapeHTML(session.accessCode || "—")}</p>
                         <span class="session-card-status">
-                            ${escapeHTML(
-                                statusLabels[session.status] ||
-                                session.status ||
-                                "Статус не вказано"
-                            )}
+                            ${escapeHTML(statusLabels[session.status] || session.status || "Статус не вказано")}
                         </span>
                     </div>
-
                     <div class="session-card-actions">
-                        <button
-                            type="button"
-                            class="delete-session-button"
-                            data-delete-session="${escapeHTML(session.id)}"
-                        >
+                        <button type="button" class="delete-session-button" data-delete-session="${escapeHTML(session.id)}">
                             Видалити тестування
                         </button>
                     </div>
                 </article>
             `;
         }).join("");
-
     } catch (error) {
         console.error("Помилка завантаження тестувань:", error);
-
-        sessionsList.innerHTML = `
-            <p class="muted-text">
-                Не вдалося завантажити список тестувань.
-                Перевірте правила Firestore.
-            </p>
-        `;
-
+        sessionsList.innerHTML = '<p class="muted-text">Не вдалося завантажити список тестувань. Перевірте правила Firestore.</p>';
     } finally {
         refreshSessionsButton.disabled = false;
     }
@@ -1002,7 +939,6 @@ async function loadSessions() {
 
 sessionsList.addEventListener("click", async event => {
     const button = event.target.closest("[data-delete-session]");
-
     if (!button) return;
 
     const sessionId = button.dataset.deleteSession;
@@ -1034,15 +970,12 @@ sessionsList.addEventListener("click", async event => {
         );
 
         await loadSessions();
-
     } catch (error) {
         console.error("Помилка видалення тестування:", error);
-
         alert(
             "Не вдалося повністю видалити тестування.\n\n" +
             (error.message || "Перевірте правила Firestore.")
         );
-
         await loadSessions();
     }
 });
@@ -1066,9 +999,7 @@ onAuthStateChanged(auth, async user => {
     }
 
     try {
-        const userSnapshot = await getDoc(
-            doc(db, "users", user.uid)
-        );
+        const userSnapshot = await getDoc(doc(db, "users", user.uid));
 
         if (!userSnapshot.exists()) {
             await signOut(auth);
@@ -1088,9 +1019,7 @@ onAuthStateChanged(auth, async user => {
         }
 
         currentAdminId = user.uid;
-
-        headerUserName.textContent =
-            userData.fullName || "Адміністратор";
+        headerUserName.textContent = userData.fullName || "Адміністратор";
 
         sessionDate.min = getLocalDateString();
         sessionDate.value = getLocalDateString();
@@ -1103,12 +1032,8 @@ onAuthStateChanged(auth, async user => {
             loadTests(),
             loadSessions()
         ]);
-
     } catch (error) {
         console.error("Помилка ініціалізації сторінки:", error);
-
-        showMessage(
-            "Не вдалося завантажити дані. Перевірте підключення до Firebase."
-        );
+        showMessage("Не вдалося завантажити дані. Перевірте підключення до Firebase.");
     }
 });

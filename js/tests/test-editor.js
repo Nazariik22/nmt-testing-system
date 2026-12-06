@@ -30,6 +30,7 @@ let currentRole = null;
 let teacherSubjects = [];
 let questions = [];
 let selectedSubject = "";
+let taskGroups = [];
 let editingTestId = null;
 let existingTestStatus = "draft";
 let originalTeacherId = null;
@@ -675,6 +676,12 @@ function initializeTest(subject) {
 
     selectedSubject = subject;
     questions = createEmptyQuestions(subject);
+    taskGroups = structure.taskGroups
+        ? structure.taskGroups.map(group => ({
+            ...group,
+            sharedOptions: [...(group.sharedOptions || [])]
+        }))
+        : [];
 
     renderStructure(structure);
     renderQuestions();
@@ -779,7 +786,71 @@ function updateQuestionProgress() {
         }
     });
 }
+function renderTaskGroups() {
+    if (!taskGroups.length) return "";
 
+    return taskGroups.map((group, groupIndex) => `
+        <section class="task-group-editor" data-task-group="${groupIndex}">
+            <div class="task-group-header">
+                <div>
+                    <h3>${escapeHTML(group.title)}</h3>
+                    <span>Завдання ${group.startQuestion}–${group.endQuestion}</span>
+                </div>
+            </div>
+
+            ${group.type === "readingComprehension" ||
+            group.type === "phraseCloze" ||
+            group.type === "multipleChoiceCloze"
+            ? `
+                    <div class="question-field">
+                        <label>Спільний текст для завдань цієї групи *</label>
+                        <textarea
+                            rows="8"
+                            data-group="${groupIndex}"
+                            data-group-field="sharedText"
+                            placeholder="Введіть текст..."
+                        >${escapeHTML(group.sharedText || "")}</textarea>
+                    </div>
+                `
+            : ""
+        }
+
+            ${group.sharedOptions?.length
+            ? `
+                    <div class="question-field">
+                        <div class="question-field-title">
+                            ${group.type === "phraseCloze"
+                ? "Фрази для вставлення"
+                : group.type === "textMatching"
+                    ? "Варіанти відповідей"
+                    : "Спільний набір варіантів"
+            }
+                        </div>
+
+                        <div class="question-options">
+                            ${group.sharedOptions.map((option, optionIndex) => `
+                                <div class="question-option">
+                                    <span class="option-letter">
+                                        ${String.fromCharCode(65 + optionIndex)}
+                                    </span>
+                                    <input
+                                        type="text"
+                                        data-group="${groupIndex}"
+                                        data-group-field="sharedOptions"
+                                        data-index="${optionIndex}"
+                                        value="${escapeHTML(option)}"
+                                        placeholder="Варіант ${optionIndex + 1}"
+                                    >
+                                </div>
+                            `).join("")}
+                        </div>
+                    </div>
+                `
+            : ""
+        }
+        </section>
+    `).join("");
+}
 function renderQuestions() {
     if (!questions.length) {
         questionsEmpty.hidden = false;
@@ -790,9 +861,14 @@ function renderQuestions() {
 
     questionsEmpty.hidden = true;
 
-    questionsContainer.innerHTML = questions
-        .map((question, index) => renderQuestion(question, index))
-        .join("");
+    questionsContainer.innerHTML = `
+        ${renderTaskGroups()}
+        <div class="individual-questions">
+            ${questions.map((question, index) =>
+        renderQuestion(question, index)
+    ).join("")}
+        </div>
+    `;
 
     updateQuestionProgress();
 }
@@ -840,11 +916,48 @@ function renderQuestionType(question, index) {
             return renderShort(question, index);
         case "cloze":
             return renderCloze(question, index);
+        case "imageMatching":
+            return renderSharedOptionAnswer(question, index, "Виберіть відповідність до зображення.");
+        case "textMatching":
+            return renderSharedOptionAnswer(question, index, "Виберіть відповідний варіант до тексту.");
+        case "phraseCloze":
+            return renderSharedOptionAnswer(question, index, "Виберіть правильну фразу для пропуску.");
+        case "readingComprehension":
+        case "multipleChoiceCloze":
+            return renderOptions(question, index, {
+                description: question.type === "readingComprehension"
+                    ? "Введіть чотири варіанти та позначте правильну відповідь."
+                    : "Введіть чотири варіанти слова та позначте правильний."
+            });
         default:
             return `<p>Невідомий тип завдання.</p>`;
     }
 }
+function renderSharedOptionAnswer(question, index, description) {
+    const group = taskGroups.find(item => item.id === question.taskGroupId);
+    const options = group?.sharedOptions || [];
 
+    return `
+        <div class="question-field">
+            <div class="question-field-title">Правильна відповідь</div>
+            <small>${description}</small>
+            <select
+                data-q="${index}"
+                data-field="correctOptionIndex"
+            >
+                <option value="">Оберіть правильний варіант</option>
+                ${options.map((option, optionIndex) => `
+                    <option
+                        value="${optionIndex}"
+                        ${question.correctOptionIndex === optionIndex ? "selected" : ""}
+                    >
+                        ${String.fromCharCode(65 + optionIndex)}. ${escapeHTML(option || `Варіант ${optionIndex + 1}`)}
+                    </option>
+                `).join("")}
+            </select>
+        </div>
+    `;
+}
 function renderOptions(question, index, config = {}) {
     const {
         field = "options",
@@ -1163,6 +1276,31 @@ function closeImageModal() {
 
 questionsContainer.addEventListener("input", event => {
     const element = event.target;
+
+    const groupIndex = Number(element.dataset.group);
+    const groupField = element.dataset.groupField;
+
+    if (Number.isInteger(groupIndex) && groupField) {
+        const group = taskGroups[groupIndex];
+
+        if (!group) return;
+
+        if (groupField === "sharedText") {
+            group.sharedText = element.value;
+        }
+
+        if (groupField === "sharedOptions") {
+            const optionIndex = Number(element.dataset.index);
+            group.sharedOptions[optionIndex] = element.value;
+
+            refreshGroupAnswerSelects(groupIndex);
+        }
+
+        updateQuestionProgress();
+        updateSaveButton();
+        return;
+    }
+
     const qIndex = Number(element.dataset.q);
     const field = element.dataset.field;
 
@@ -1191,7 +1329,43 @@ questionsContainer.addEventListener("input", event => {
     updateQuestionProgress();
     updateSaveButton();
 });
+function refreshGroupAnswerSelects(groupIndex) {
+    const group = taskGroups[groupIndex];
 
+    if (!group) return;
+
+    questions.forEach((question, questionIndex) => {
+        if (question.taskGroupId !== group.id) return;
+
+        if (!["imageMatching", "textMatching", "phraseCloze"].includes(question.type)) {
+            return;
+        }
+
+        const card = questionsContainer.querySelector(
+            `[data-question="${questionIndex}"]`
+        );
+
+        const select = card?.querySelector(
+            'select[data-field="correctOptionIndex"]'
+        );
+
+        if (!select) return;
+
+        const selectedValue = question.correctOptionIndex;
+
+        select.innerHTML = `
+            <option value="">Оберіть правильний варіант</option>
+            ${group.sharedOptions.map((option, optionIndex) => `
+                <option
+                    value="${optionIndex}"
+                    ${selectedValue === optionIndex ? "selected" : ""}
+                >
+                    ${String.fromCharCode(65 + optionIndex)}. ${escapeHTML(option || `Варіант ${optionIndex + 1}`)}
+                </option>
+            `).join("")}
+        `;
+    });
+}
 questionsContainer.addEventListener("change", event => {
     const element = event.target;
     const qIndex = Number(element.dataset.q);
@@ -1202,7 +1376,11 @@ questionsContainer.addEventListener("change", event => {
     const question = questions[qIndex];
 
     if (!question) return;
-
+    if (field === "correctOptionIndex") {
+        question.correctOptionIndex = element.value === ""
+            ? null
+            : Number(element.value);
+    }
     if (field === "correctIndex") {
         question.correctIndex = Number(element.value);
     }
@@ -1257,38 +1435,76 @@ questionsContainer.addEventListener("click", event => {
 });
 
 function getQuestionIsFilled(question) {
-    if (!question || !question.prompt?.trim()) return false;
+    if (!question) return false;
+
+    const prompt = (question.prompt || "").trim();
 
     switch (question.type) {
         case "single":
-            return question.options.every(option => option.trim()) &&
-                Number.isInteger(question.correctIndex);
+            return prompt !== "" &&
+                Array.isArray(question.options) &&
+                question.options.filter(option => option.trim()).length >= 2 &&
+                Number.isInteger(Number(question.correctIndex));
 
         case "matching":
-            return question.leftItems.every(item => item.trim()) &&
-                question.rightItems.every(item => item.trim()) &&
-                question.correctMap.every(value => value !== null);
+            return prompt !== "" &&
+                Array.isArray(question.leftItems) &&
+                Array.isArray(question.rightItems) &&
+                question.leftItems.length >= 2 &&
+                question.rightItems.length >= 2 &&
+                question.leftItems.every(item => item.text?.trim() && item.match !== "");
 
         case "sequence":
-            return question.items.every(item => item.trim());
+            return prompt !== "" &&
+                Array.isArray(question.items) &&
+                question.items.length >= 2 &&
+                question.items.every(item => item.trim());
 
         case "select3":
-            return question.options.every(option => option.trim()) &&
+            return prompt !== "" &&
+                Array.isArray(question.options) &&
+                question.options.filter(option => option.trim()).length >= 3 &&
                 Array.isArray(question.correctIndices) &&
                 question.correctIndices.length === 3;
 
         case "biologyGroups":
-            return question.groups.every(group =>
-                group.options.every(option => option.trim()) &&
-                Number.isInteger(group.correctIndex)
-            );
+            return prompt !== "" &&
+                Array.isArray(question.items) &&
+                question.items.length >= 2 &&
+                question.items.every(item => item.text?.trim() && item.group);
 
         case "short":
-            return question.correctAnswer.trim() !== "";
+            return prompt !== "" &&
+                (question.correctAnswer || "").trim() !== "";
 
         case "cloze":
-            return question.options.every(option => option.trim()) &&
-                Number.isInteger(question.correctIndex);
+            return prompt !== "" &&
+                Array.isArray(question.options) &&
+                question.options.filter(option => option.trim()).length >= 2 &&
+                Number.isInteger(Number(question.correctIndex));
+
+        case "imageMatching":
+            return Array.isArray(question.images) &&
+                question.images.length > 0 &&
+                Number.isInteger(Number(question.correctOptionIndex));
+
+        case "textMatching":
+            return prompt !== "" &&
+                Number.isInteger(Number(question.correctOptionIndex));
+
+        case "phraseCloze":
+            return Number.isInteger(Number(question.correctOptionIndex));
+
+        case "multipleChoiceCloze":
+            return Array.isArray(question.options) &&
+                question.options.filter(option => option.trim()).length >= 2 &&
+                Number.isInteger(Number(question.correctIndex));
+
+        case "readingComprehension":
+            return prompt !== "" &&
+                Array.isArray(question.options) &&
+                question.options.filter(option => option.trim()).length >= 2 &&
+                Number.isInteger(Number(question.correctIndex));
 
         default:
             return false;
@@ -1329,11 +1545,13 @@ function validateTestForPublishing() {
 
         switch (question.type) {
             case "single":
-            case "cloze": {
+            case "cloze":
+            case "readingComprehension":
+            case "multipleChoiceCloze": {
                 if (
                     !Number.isInteger(question.correctIndex) ||
                     question.correctIndex < 0 ||
-                    question.correctIndex >= question.options.length
+                    question.correctIndex >= (question.options || []).length
                 ) {
                     errors.push(`Завдання №${number}: не вибрано коректну правильну відповідь.`);
                 }
@@ -1389,8 +1607,89 @@ function validateTestForPublishing() {
 
                 break;
             }
+
+            case "imageMatching":
+            case "textMatching":
+            case "phraseCloze": {
+                const group = taskGroups.find(item => item.id === question.taskGroupId);
+
+                if (
+                    !group ||
+                    !Array.isArray(group.sharedOptions) ||
+                    !Number.isInteger(question.correctOptionIndex) ||
+                    question.correctOptionIndex < 0 ||
+                    question.correctOptionIndex >= group.sharedOptions.length
+                ) {
+                    errors.push(`Завдання №${number}: перевірте правильну відповідь серед спільних варіантів.`);
+                }
+
+                break;
+            }
         }
     });
+
+    // Перевірка спільних матеріалів англомовних завдань
+    if (subjectSelect.value === "Англійська мова") {
+        taskGroups.forEach(group => {
+            const groupQuestions = questions.filter(
+                question => question.taskGroupId === group.id
+            );
+
+            if (group.type === "readingComprehension") {
+                if (!group.sharedText?.trim()) {
+                    errors.push("Завдання на читання: не додано текст для опрацювання.");
+                }
+            }
+
+            if (
+                group.type === "phraseCloze" ||
+                group.type === "multipleChoiceCloze"
+            ) {
+                if (!group.sharedText?.trim()) {
+                    errors.push("Завдання з пропусками: не додано спільний текст.");
+                    return;
+                }
+
+                const textNumbers = [...group.sharedText.matchAll(/\[(\d+)\]/g)]
+                    .map(match => Number(match[1]));
+
+                const questionNumbers = groupQuestions.map(
+                    question => Number(question.number)
+                );
+
+                questionNumbers.forEach(number => {
+                    if (!textNumbers.includes(number)) {
+                        errors.push(
+                            `Завдання №${number}: у спільному тексті немає пропуску [${number}].`
+                        );
+                    }
+                });
+
+                textNumbers.forEach(number => {
+                    if (!questionNumbers.includes(number)) {
+                        errors.push(
+                            `У спільному тексті є пропуск [${number}], але відповідного завдання немає.`
+                        );
+                    }
+                });
+
+                if (new Set(textNumbers).size !== textNumbers.length) {
+                    errors.push("У спільному тексті є повторення номерів пропусків.");
+                }
+            }
+
+            if (
+                ["imageMatching", "textMatching", "phraseCloze"].includes(group.type)
+            ) {
+                if (
+                    !Array.isArray(group.sharedOptions) ||
+                    group.sharedOptions.filter(option => String(option).trim()).length < 2
+                ) {
+                    errors.push("Завдання зі спільними варіантами: потрібно додати щонайменше два варіанти відповіді.");
+                }
+            }
+        });
+    }
 
     return errors;
 }
@@ -1455,6 +1754,12 @@ async function loadExistingTest() {
 
     const structure = getSubjectStructure(selectedSubject);
 
+    taskGroups = Array.isArray(test.taskGroups)
+        ? JSON.parse(JSON.stringify(test.taskGroups))
+        : structure?.taskGroups
+            ? JSON.parse(JSON.stringify(structure.taskGroups))
+            : [];
+
     if (structure) {
         renderStructure(structure);
         renderQuestions();
@@ -1489,6 +1794,7 @@ if (previewButton) {
             description: descriptionInput.value.trim(),
             subject: selectedSubject,
             questions: JSON.parse(JSON.stringify(questions)),
+            taskGroups: JSON.parse(JSON.stringify(taskGroups || [])),
             questionCount: questions.length
         };
 
@@ -1537,6 +1843,7 @@ if (saveButton) {
 if (publishButton) {
     publishButton.addEventListener("click", publishTest);
 }
+
 
 async function saveTest(targetStatus = "draft") {
     if (isSaving) return false;
@@ -1610,6 +1917,7 @@ async function saveTest(targetStatus = "draft") {
 
     try {
         const savedQuestions = JSON.parse(JSON.stringify(questions));
+        const savedTaskGroups = JSON.parse(JSON.stringify(taskGroups || []));
 
         const testData = {
             title,
@@ -1640,6 +1948,7 @@ async function saveTest(targetStatus = "draft") {
             questionCount: questions.length,
             completedQuestionCount: completedCount,
             questions: savedQuestions,
+            taskGroups: savedTaskGroups,
             updatedAt: serverTimestamp()
         };
 
@@ -1702,6 +2011,7 @@ async function saveTest(targetStatus = "draft") {
     }
 }
 
+
 async function publishTest() {
     if (isSaving || !isEditorReady) return;
 
@@ -1735,6 +2045,7 @@ async function publishTest() {
 function resetEditor() {
     selectedSubject = "";
     questions = [];
+    taskGroups = [];
 
     structureEmpty.hidden = false;
     structureContent.hidden = true;

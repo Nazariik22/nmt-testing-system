@@ -38,7 +38,32 @@ export const QUESTION_TYPES = {
     cloze: {
         id: "cloze",
         name: "Заповнення пропусків",
-        description: "Вибір правильних варіантів для пропусків у тексті"
+        description: "Вибір правильної відповіді для пропуску"
+    },
+    imageMatching: {
+        id: "imageMatching",
+        name: "Відповідність зображень",
+        description: "Вибір відповідей зі спільного набору до зображень"
+    },
+    readingComprehension: {
+        id: "readingComprehension",
+        name: "Читання та розуміння тексту",
+        description: "Вибір відповіді на запитання до спільного тексту"
+    },
+    textMatching: {
+        id: "textMatching",
+        name: "Відповідність текстів",
+        description: "Добір тверджень до коротких текстів"
+    },
+    phraseCloze: {
+        id: "phraseCloze",
+        name: "Вставлення фраз у текст",
+        description: "Заповнення пропусків фразами зі спільного набору"
+    },
+    multipleChoiceCloze: {
+        id: "multipleChoiceCloze",
+        name: "Вставлення слів у текст",
+        description: "Вибір одного з чотирьох варіантів для кожного пропуску"
     }
 };
 
@@ -50,8 +75,73 @@ export const QUESTION_LABELS = {
     select3: "Вибір трьох відповідей",
     biologyGroups: "Завдання з біологічними групами",
     short: "Коротка відповідь",
-    cloze: "Заповнення пропусків"
+    cloze: "Заповнення пропусків",
+    imageMatching: "Відповідність зображень",
+    readingComprehension: "Читання та розуміння тексту",
+    textMatching: "Відповідність текстів",
+    phraseCloze: "Вставлення фраз у текст",
+    multipleChoiceCloze: "Вставлення слів у текст"
 };
+
+const createOptions = (count) => Array.from({ length: count }, () => "");
+
+const createEnglishTaskGroups = () => [
+    {
+        id: "english_task_1",
+        title: "Завдання 1. Відповідність зображень",
+        type: "imageMatching",
+        startQuestion: 1,
+        endQuestion: 5,
+        sharedText: "",
+        sharedOptions: createOptions(8)
+    },
+    {
+        id: "english_task_2",
+        title: "Завдання 2. Читання та розуміння тексту",
+        type: "readingComprehension",
+        startQuestion: 6,
+        endQuestion: 10,
+        sharedText: "",
+        sharedOptions: []
+    },
+    {
+        id: "english_task_3",
+        title: "Завдання 3. Відповідність текстів",
+        type: "textMatching",
+        startQuestion: 11,
+        endQuestion: 16,
+        sharedText: "",
+        sharedOptions: createOptions(8)
+    },
+    {
+        id: "english_task_4",
+        title: "Завдання 4. Вставлення фраз у текст",
+        type: "phraseCloze",
+        startQuestion: 17,
+        endQuestion: 22,
+        sharedText: "",
+        sharedOptions: createOptions(8),
+        interaction: "selectThenPlace"
+    },
+    {
+        id: "english_task_5",
+        title: "Завдання 5. Вставлення слів у текст",
+        type: "multipleChoiceCloze",
+        startQuestion: 23,
+        endQuestion: 27,
+        sharedText: "",
+        sharedOptions: []
+    },
+    {
+        id: "english_task_6",
+        title: "Завдання 6. Вставлення слів у текст",
+        type: "multipleChoiceCloze",
+        startQuestion: 28,
+        endQuestion: 32,
+        sharedText: "",
+        sharedOptions: []
+    }
+];
 
 export const TEST_STRUCTURES = {
     "Українська мова": {
@@ -107,13 +197,14 @@ export const TEST_STRUCTURES = {
     "Англійська мова": {
         totalQuestions: 32,
         questionDistribution: {
-            single: 5,
-            matching: 11,
-            cloze: 16
+            imageMatching: 5,
+            readingComprehension: 5,
+            textMatching: 6,
+            phraseCloze: 6,
+            multipleChoiceCloze: 10
         },
-        matchingPairs: 1,
-        matchingOptions: 4,
-        imagesAllowed: false,
+        taskGroups: createEnglishTaskGroups(),
+        imagesAllowed: true,
         formulasAllowed: false
     },
     "Біологія": {
@@ -177,12 +268,21 @@ export function getSubjectStructure(subjectName) {
         return null;
     }
 
-    return {
+    const result = {
         ...structure,
         questionDistribution: {
             ...structure.questionDistribution
         }
     };
+
+    if (structure.taskGroups) {
+        result.taskGroups = structure.taskGroups.map(group => ({
+            ...group,
+            sharedOptions: [...group.sharedOptions]
+        }));
+    }
+
+    return result;
 }
 
 export function getAllowedQuestionTypes(subjectName) {
@@ -207,11 +307,70 @@ export function validateQuestionCount(subjectName) {
     return actualCount === structure.totalQuestions;
 }
 
+function createEnglishQuestion(type, number, taskGroupId) {
+    const question = {
+        number,
+        type,
+        taskGroupId,
+        prompt: "",
+        images: []
+    };
+
+    switch (type) {
+        case "imageMatching":
+            question.correctOptionIndex = null;
+            break;
+
+        case "readingComprehension":
+            question.options = createOptions(4);
+            question.correctIndex = null;
+            break;
+
+        case "textMatching":
+            question.prompt = "";
+            question.correctOptionIndex = null;
+            break;
+
+        case "phraseCloze":
+            question.correctOptionIndex = null;
+            break;
+
+        case "multipleChoiceCloze":
+            question.options = createOptions(4);
+            question.correctIndex = null;
+            break;
+    }
+
+    return question;
+}
+
 export function createEmptyQuestions(subjectName) {
     const structure = getSubjectStructure(subjectName);
 
     if (!structure) {
         return [];
+    }
+
+    if (subjectName === "Англійська мова") {
+        const questions = [];
+
+        for (const group of structure.taskGroups) {
+            for (
+                let number = group.startQuestion;
+                number <= group.endQuestion;
+                number++
+            ) {
+                questions.push(
+                    createEnglishQuestion(
+                        group.type,
+                        number,
+                        group.id
+                    )
+                );
+            }
+        }
+
+        return questions;
     }
 
     const questions = [];
@@ -251,7 +410,6 @@ export function createEmptyQuestions(subjectName) {
 
                 case "sequence": {
                     const itemsCount = structure.sequenceItems || 4;
-
                     question.items = Array(itemsCount).fill("");
                     break;
                 }
