@@ -1,11 +1,9 @@
 
 import { auth, db } from "../config/firebase.js";
-
 import {
     onAuthStateChanged,
     signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-
 import {
     collection,
     getDocs,
@@ -16,41 +14,30 @@ import {
     limit,
     serverTimestamp,
     Timestamp,
-    runTransaction
+    runTransaction,
+    where,
+    writeBatch
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-
 import {
-    buildStudentTestCopy
+    buildStudentTestCopy,
+    prepareAnswerKeyQuestions
 } from "./session-test-copies.js";
-
-// =====================================================
-// ЕЛЕМЕНТИ СТОРІНКИ
-// =====================================================
 
 const headerUserName = document.getElementById("header-user-name");
 const logoutButton = document.getElementById("logout-button");
-
 const sessionForm = document.getElementById("session-form");
 const sessionTitle = document.getElementById("session-title");
 const sessionClass = document.getElementById("session-class");
 const sessionDate = document.getElementById("session-date");
 const sessionTime = document.getElementById("session-time");
-
 const subjectSlots = document.getElementById("subject-slots");
 const blocksSettings = document.getElementById("blocks-settings");
-
 const accessCodeElement = document.getElementById("access-code");
 const generateCodeButton = document.getElementById("generate-code-button");
-
 const formMessage = document.getElementById("form-message");
 const createSessionButton = document.getElementById("create-session-button");
-
 const sessionsList = document.getElementById("sessions-list");
 const refreshSessionsButton = document.getElementById("refresh-sessions-button");
-
-// =====================================================
-// ДАНІ
-// =====================================================
 
 let currentAdminId = null;
 let availableClasses = [];
@@ -59,12 +46,7 @@ let accessCode = "";
 
 const MAX_SUBJECTS = 4;
 const MAX_BLOCKS = 4;
-
 const CODE_CHARACTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-
-// =====================================================
-// ДОПОМІЖНІ ФУНКЦІЇ
-// =====================================================
 
 function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, character => {
@@ -98,29 +80,19 @@ function getLocalDateString(date = new Date()) {
     return `${year}-${month}-${day}`;
 }
 
-// =====================================================
-// ПЕРЕМІШУВАННЯ ЗАВДАНЬ НА ПОСЛІДОВНІСТЬ
-// =====================================================
-
 function shuffleArray(array) {
     const result = [...array];
 
     for (let i = result.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-
         [result[i], result[j]] = [result[j], result[i]];
     }
 
     return result;
 }
 
-// =====================================================
-// ГЕНЕРАЦІЯ КОДУ ДОСТУПУ
-// =====================================================
-
 function generateAccessCode() {
     const randomValues = new Uint32Array(8);
-
     crypto.getRandomValues(randomValues);
 
     return Array.from(randomValues, value =>
@@ -135,25 +107,17 @@ function refreshAccessCode() {
 
 generateCodeButton.addEventListener("click", refreshAccessCode);
 
-// =====================================================
-// ОТРИМАННЯ ВИБРАНИХ ТЕСТІВ
-// =====================================================
-
 function getSelectedSubjects() {
     const selected = [];
 
     for (let index = 1; index <= MAX_SUBJECTS; index++) {
         const select = document.getElementById(`test-select-${index}`);
 
-        if (!select || !select.value) {
-            continue;
-        }
+        if (!select || !select.value) continue;
 
         const test = availableTests.find(item => item.id === select.value);
 
-        if (!test) {
-            continue;
-        }
+        if (!test) continue;
 
         const blockSelect = document.getElementById(`block-select-${index}`);
 
@@ -163,21 +127,15 @@ function getSelectedSubjects() {
             subject: test.subject,
             slot: index,
             blockNumber: Number(blockSelect?.value || 1),
-
             questionCount: Array.isArray(test.questions)
                 ? test.questions.length
                 : Number(test.questionCount || 0),
-
             testData: test
         });
     }
 
     return selected;
 }
-
-// =====================================================
-// ЗАВАНТАЖЕННЯ КЛАСІВ
-// =====================================================
 
 async function loadClasses() {
     const snapshot = await getDocs(collection(db, "classes"));
@@ -196,7 +154,6 @@ async function loadClasses() {
 
     availableClasses.forEach(classItem => {
         const option = document.createElement("option");
-
         option.value = classItem.id;
         option.textContent =
             `${classItem.name} (${classItem.academicYear || "навчальний рік"})`;
@@ -209,10 +166,6 @@ async function loadClasses() {
             '<option value="">Немає активних класів</option>';
     }
 }
-
-// =====================================================
-// ЗАВАНТАЖЕННЯ ОПУБЛІКОВАНИХ ТЕСТІВ
-// =====================================================
 
 async function loadTests() {
     const testsSnapshot = await getDocs(
@@ -237,9 +190,7 @@ async function loadTests() {
         .sort((a, b) => {
             const subjectCompare = a.subject.localeCompare(b.subject, "uk");
 
-            if (subjectCompare !== 0) {
-                return subjectCompare;
-            }
+            if (subjectCompare !== 0) return subjectCompare;
 
             return a.title.localeCompare(b.title, "uk");
         });
@@ -247,16 +198,11 @@ async function loadTests() {
     renderSubjectSlots();
 }
 
-// =====================================================
-// ВІДОБРАЖЕННЯ ПОЛІВ ВИБОРУ ТЕСТІВ
-// =====================================================
-
 function renderSubjectSlots() {
     subjectSlots.innerHTML = "";
 
     for (let index = 1; index <= MAX_SUBJECTS; index++) {
         const slot = document.createElement("div");
-
         slot.className = "subject-slot";
 
         const options = availableTests.map(test => `
@@ -268,7 +214,6 @@ function renderSubjectSlots() {
         slot.innerHTML = `
             <div class="subject-slot-header">
                 <strong>Предмет ${index}</strong>
-
                 <button
                     type="button"
                     class="remove-test"
@@ -278,18 +223,14 @@ function renderSubjectSlots() {
                 </button>
             </div>
 
-            <label for="test-select-${index}">
-                Опублікований тест
-            </label>
+            <label for="test-select-${index}">Опублікований тест</label>
 
             <select id="test-select-${index}" class="test-select">
                 <option value="">Не обрано</option>
                 ${options}
             </select>
 
-            <label for="block-select-${index}">
-                Блок тестування
-            </label>
+            <label for="block-select-${index}">Блок тестування</label>
 
             <select id="block-select-${index}" class="block-select">
                 <option value="1">Блок 1</option>
@@ -305,16 +246,11 @@ function renderSubjectSlots() {
     if (!subjectSlots.dataset.listenersAttached) {
         subjectSlots.addEventListener("change", handleSubjectChange);
         subjectSlots.addEventListener("click", handleClearSlot);
-
         subjectSlots.dataset.listenersAttached = "true";
     }
 
     renderBlockSettings();
 }
-
-// =====================================================
-// ЗМІНА ВИБОРУ ПРЕДМЕТІВ І БЛОКІВ
-// =====================================================
 
 function handleSubjectChange(event) {
     const target = event.target;
@@ -351,9 +287,7 @@ function handleSubjectChange(event) {
 function handleClearSlot(event) {
     const button = event.target.closest("[data-clear-slot]");
 
-    if (!button) {
-        return;
-    }
+    if (!button) return;
 
     const index = button.dataset.clearSlot;
     const select = document.getElementById(`test-select-${index}`);
@@ -365,13 +299,7 @@ function handleClearSlot(event) {
     }
 }
 
-// =====================================================
-// НАЛАШТУВАННЯ БЛОКІВ
-// =====================================================
-
 function renderBlockSettings() {
-    // Зберігаємо введені значення, щоб вони не скидалися
-    // після зміни предмета або номера блоку.
     const previousValues = {};
 
     blocksSettings.querySelectorAll("input").forEach(input => {
@@ -453,10 +381,6 @@ function renderBlockSettings() {
     }).join("");
 }
 
-// =====================================================
-// ФОРМУВАННЯ БЛОКІВ ДЛЯ FIRESTORE
-// =====================================================
-
 function buildBlocks(selectedSubjects) {
     const blockNumbers = [...new Set(
         selectedSubjects.map(item => item.blockNumber)
@@ -518,7 +442,6 @@ function buildBlocks(selectedSubjects) {
             number: blockNumber,
             durationMinutes,
             breakAfterMinutes: breakMinutes,
-
             tests: selectedSubjects
                 .filter(item => item.blockNumber === blockNumber)
                 .map(item => ({
@@ -531,10 +454,6 @@ function buildBlocks(selectedSubjects) {
     });
 }
 
-// =====================================================
-// ПІДГОТОВКА ДАНИХ ТЕСТУВАННЯ
-// =====================================================
-
 function buildSessionData({
     title,
     classItem,
@@ -545,64 +464,41 @@ function buildSessionData({
 }) {
     return {
         title,
-
         classId: classItem.id,
         className: classItem.name,
         grade: classItem.grade || null,
         academicYear: classItem.academicYear || null,
-
         plannedAt: Timestamp.fromDate(plannedDate),
-
         blocks,
-
         subjects: selectedSubjects.map(item => ({
             testId: item.testId,
             title: item.title,
             subject: item.subject,
             blockNumber: item.blockNumber
         })),
-
         accessCode: uniqueCode,
-
         status: "scheduled",
-
         createdBy: currentAdminId,
         createdAt: serverTimestamp(),
-
         participantCount: 0
     };
 }
 
-// =====================================================
-// ДАНІ ДЛЯ КАБІНЕТУ УЧНЯ
-// =====================================================
-
 function buildStudentSessionData(sessionData) {
     return {
         title: sessionData.title,
-
         classId: sessionData.classId,
         className: sessionData.className,
         grade: sessionData.grade,
         academicYear: sessionData.academicYear,
-
         plannedAt: sessionData.plannedAt,
-
         blocks: sessionData.blocks,
         subjects: sessionData.subjects,
-
         status: sessionData.status,
-
         createdBy: sessionData.createdBy,
         createdAt: serverTimestamp()
-
-        // accessCode навмисно відсутній.
     };
 }
-
-// =====================================================
-// ДАНІ ДЛЯ ПЕРЕВІРКИ КОДУ УЧНЕМ
-// =====================================================
 
 function buildSessionAccessData(sessionId, classId) {
     return {
@@ -612,10 +508,6 @@ function buildSessionAccessData(sessionId, classId) {
         createdAt: serverTimestamp()
     };
 }
-
-// =====================================================
-// ПІДГОТОВКА УЧНІВСЬКИХ КОПІЙ ТЕСТІВ
-// =====================================================
 
 function prepareStudentTestCopies({
     sessionId,
@@ -629,13 +521,25 @@ function prepareStudentTestCopies({
             );
         }
 
-        // Ця функція з окремого модуля формує копію
-        // без правильних відповідей.
+        if (
+            !Array.isArray(item.testData.questions) ||
+            item.testData.questions.length === 0
+        ) {
+            throw new Error(
+                `Тест «${item.title}» не містить завдань.`
+            );
+        }
+
+        const answerKeyQuestions = prepareAnswerKeyQuestions(
+            item.testData.questions
+        );
+
         const studentCopy = buildStudentTestCopy({
             sessionId,
             classId,
             testId: item.testId,
-            testData: item.testData
+            testData: item.testData,
+            preparedQuestions: answerKeyQuestions
         });
 
         if (
@@ -648,63 +552,73 @@ function prepareStudentTestCopies({
             );
         }
 
-        // Перемішуємо елементи завдань на послідовність.
-        // Правильний порядок не повинен потрапити до учнівської копії.
         const questions = studentCopy.questions.map(question => {
             if (
-                question?.type === "sequence" &&
-                Array.isArray(question.items)
+                question?.type !== "sequence" ||
+                !Array.isArray(question.items) ||
+                !Array.isArray(question.sequenceItemIds) ||
+                question.items.length !== question.sequenceItemIds.length
             ) {
-                return {
-                    ...question,
-                    items: shuffleArray(question.items)
-                };
+                return question;
             }
 
-            return question;
+            const pairedItems = question.items.map((itemText, index) => ({
+                item: itemText,
+                id: question.sequenceItemIds[index]
+            }));
+
+            const shuffledItems = shuffleArray(pairedItems);
+
+            return {
+                ...question,
+                items: shuffledItems.map(item => item.item),
+                sequenceItemIds: shuffledItems.map(item => item.id)
+            };
         });
 
         const copyId = `${sessionId}_${item.testId}`;
 
-        const copyRef = doc(
-            db,
-            "sessionTestCopies",
-            copyId
-        );
+        const copyRef = doc(db, "sessionTestCopies", copyId);
 
         const copyData = {
             ...studentCopy,
-
             sessionId,
             classId,
             testId: item.testId,
-
             title: item.title,
             description: item.testData.description || "",
             subject: item.subject,
-
             structureVersion: item.testData.structureVersion ?? 1,
-
             questionCount: questions.length,
             questions,
+            createdAt: serverTimestamp()
+        };
 
+        const keyId = `${sessionId}_${item.testId}`;
+        const keyRef = doc(db, "sessionAnswerKeys", keyId);
+
+        const keyData = {
+            sessionId,
+            classId,
+            testId: item.testId,
+            title: item.title,
+            subject: item.subject,
+            questionCount: answerKeyQuestions.length,
+            questions: answerKeyQuestions,
             createdAt: serverTimestamp()
         };
 
         return {
-            ref: copyRef,
-            data: copyData
+            copyRef,
+            copyData,
+            keyRef,
+            keyData
         };
     });
 }
 
-// =====================================================
-// СТВОРЕННЯ ТЕСТУВАННЯ
-// =====================================================
-
 sessionForm.addEventListener("submit", async event => {
     event.preventDefault();
-
     hideMessage();
 
     const title = sessionTitle.value.trim();
@@ -767,19 +681,15 @@ sessionForm.addEventListener("submit", async event => {
     createSessionButton.textContent = "Створення...";
 
     try {
-        // Основний документ тестування.
         const sessionRef = doc(collection(db, "testSessions"));
 
-        // Безпечна інформація для кабінету учня.
         const studentSessionRef = doc(
             db,
             "studentSessions",
             sessionRef.id
         );
 
-        // Формуємо учнівські копії один раз.
-        // Саме ці документи будуть записані в Firestore.
-        const studentTestCopies = prepareStudentTestCopies({
+        const preparedTests = prepareStudentTestCopies({
             sessionId: sessionRef.id,
             classId: classItem.id,
             selectedSubjects
@@ -787,15 +697,10 @@ sessionForm.addEventListener("submit", async event => {
 
         let createdCode = null;
 
-        // Генеруємо код і перевіряємо його у транзакції.
         for (let attempt = 0; attempt < 10; attempt++) {
             const candidate = generateAccessCode();
 
-            const accessRef = doc(
-                db,
-                "sessionAccess",
-                candidate
-            );
+            const accessRef = doc(db, "sessionAccess", candidate);
 
             const sessionData = buildSessionData({
                 title,
@@ -816,7 +721,6 @@ sessionForm.addEventListener("submit", async event => {
 
             try {
                 await runTransaction(db, async transaction => {
-                    // Спочатку всі читання, потім записи.
                     const existingAccess =
                         await transaction.get(accessRef);
 
@@ -824,21 +728,13 @@ sessionForm.addEventListener("submit", async event => {
                         throw new Error("ACCESS_CODE_ALREADY_EXISTS");
                     }
 
-                    // 1. Основне тестування з кодом доступу.
                     transaction.set(sessionRef, sessionData);
-
-                    // 2. Безпечний документ для учнів.
-                    transaction.set(
-                        studentSessionRef,
-                        studentSessionData
-                    );
-
-                    // 3. Окремий документ для перевірки коду.
+                    transaction.set(studentSessionRef, studentSessionData);
                     transaction.set(accessRef, accessData);
 
-                    // 4. Учнівські копії тестів без правильних відповідей.
-                    studentTestCopies.forEach(copy => {
-                        transaction.set(copy.ref, copy.data);
+                    preparedTests.forEach(item => {
+                        transaction.set(item.copyRef, item.copyData);
+                        transaction.set(item.keyRef, item.keyData);
                     });
                 });
 
@@ -864,19 +760,16 @@ sessionForm.addEventListener("submit", async event => {
         accessCodeElement.textContent = createdCode;
 
         showMessage(
-            `Тестування успішно створено. Код доступу: ${createdCode}. Тестування призначено класу ${classItem.name}. Створено копій тестів: ${studentTestCopies.length}.`,
+            `Тестування успішно створено. Код доступу: ${createdCode}. Тестування призначено класу ${classItem.name}. Створено учнівських копій: ${preparedTests.length}. Ключі відповідей збережено.`,
             "success"
         );
 
         sessionForm.reset();
-
         sessionTime.value = "09:00";
         sessionDate.value = getLocalDateString();
-
         accessCodeElement.textContent =
             "Буде згенеровано під час створення";
 
-        // Очищаємо вибрані тести та повертаємо початкові налаштування.
         renderSubjectSlots();
 
         await loadSessions();
@@ -884,7 +777,8 @@ sessionForm.addEventListener("submit", async event => {
         console.log("Створено тестування:", sessionRef.id);
         console.log("Створено запис для учнів:", studentSessionRef.id);
         console.log("Створено код доступу:", createdCode);
-        console.log("Створено учнівських копій:", studentTestCopies.length);
+        console.log("Створено учнівських копій:", preparedTests.length);
+        console.log("Створено ключів відповідей:", preparedTests.length);
 
     } catch (error) {
         console.error("Помилка створення тестування:", error);
@@ -900,10 +794,6 @@ sessionForm.addEventListener("submit", async event => {
     }
 });
 
-// =====================================================
-// ФОРМАТУВАННЯ ДАТИ
-// =====================================================
-
 function formatTimestamp(timestamp) {
     if (!timestamp?.toDate) {
         return "Дата не вказана";
@@ -918,9 +808,90 @@ function formatTimestamp(timestamp) {
     });
 }
 
-// =====================================================
-// СПИСОК СТВОРЕНИХ ТЕСТУВАНЬ
-// =====================================================
+async function getSessionRelatedDocuments(collectionName, sessionId) {
+    const snapshot = await getDocs(
+        query(
+            collection(db, collectionName),
+            where("sessionId", "==", sessionId)
+        )
+    );
+
+    return snapshot.docs.map(item => item.ref);
+}
+
+async function deleteDocumentsInBatches(references) {
+    const uniqueReferences = [
+        ...new Map(
+            references.map(reference => [reference.path, reference])
+        ).values()
+    ];
+
+    for (let index = 0; index < uniqueReferences.length; index += 450) {
+        const batch = writeBatch(db);
+
+        uniqueReferences
+            .slice(index, index + 450)
+            .forEach(reference => batch.delete(reference));
+
+        await batch.commit();
+    }
+}
+
+async function deleteSession(sessionId) {
+    const sessionRef = doc(db, "testSessions", sessionId);
+    const sessionSnapshot = await getDoc(sessionRef);
+
+    if (!sessionSnapshot.exists()) {
+        throw new Error("Тестування вже видалене або не знайдене.");
+    }
+
+    const session = sessionSnapshot.data();
+
+    const [resultRefs, attemptRefs] = await Promise.all([
+        getSessionRelatedDocuments("testResults", sessionId),
+        getSessionRelatedDocuments("testAttempts", sessionId)
+    ]);
+
+    const relatedReferences = [
+        ...resultRefs,
+        ...attemptRefs,
+        doc(db, "studentSessions", sessionId)
+    ];
+
+    if (session.accessCode) {
+        relatedReferences.push(
+            doc(db, "sessionAccess", session.accessCode)
+        );
+    }
+
+    const testIds = [
+        ...new Set(
+            (session.subjects || [])
+                .map(item => item.testId)
+                .filter(Boolean)
+        )
+    ];
+
+    testIds.forEach(testId => {
+        const documentId = `${sessionId}_${testId}`;
+
+        relatedReferences.push(
+            doc(db, "sessionTestCopies", documentId),
+            doc(db, "sessionAnswerKeys", documentId)
+        );
+    });
+
+    await deleteDocumentsInBatches(relatedReferences);
+
+    const batch = writeBatch(db);
+    batch.delete(sessionRef);
+    await batch.commit();
+
+    return {
+        results: resultRefs.length,
+        attempts: attemptRefs.length
+    };
+}
 
 async function loadSessions() {
     sessionsList.innerHTML =
@@ -1000,6 +971,16 @@ async function loadSessions() {
                             )}
                         </span>
                     </div>
+
+                    <div class="session-card-actions">
+                        <button
+                            type="button"
+                            class="delete-session-button"
+                            data-delete-session="${escapeHTML(session.id)}"
+                        >
+                            Видалити тестування
+                        </button>
+                    </div>
                 </article>
             `;
         }).join("");
@@ -1019,11 +1000,54 @@ async function loadSessions() {
     }
 }
 
-refreshSessionsButton.addEventListener("click", loadSessions);
+sessionsList.addEventListener("click", async event => {
+    const button = event.target.closest("[data-delete-session]");
 
-// =====================================================
-// ВИХІД
-// =====================================================
+    if (!button) return;
+
+    const sessionId = button.dataset.deleteSession;
+
+    const confirmed = confirm(
+        "УВАГА! Ви збираєтеся видалити тестування.\n\n" +
+        "Разом із ним будуть видалені:\n" +
+        "• результати учнів;\n" +
+        "• спроби проходження;\n" +
+        "• учнівські копії тестів;\n" +
+        "• ключі правильних відповідей;\n" +
+        "• запис призначення та код доступу.\n\n" +
+        "Шаблони тестів, облікові записи учнів і класи залишаться.\n\n" +
+        "Цю дію неможливо скасувати. Продовжити?"
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Видалення...";
+
+    try {
+        const deleted = await deleteSession(sessionId);
+
+        alert(
+            "Тестування успішно видалено.\n\n" +
+            `Видалено результатів учнів: ${deleted.results}\n` +
+            `Видалено спроб проходження: ${deleted.attempts}`
+        );
+
+        await loadSessions();
+
+    } catch (error) {
+        console.error("Помилка видалення тестування:", error);
+
+        alert(
+            "Не вдалося повністю видалити тестування.\n\n" +
+            (error.message || "Перевірте правила Firestore.")
+        );
+
+        await loadSessions();
+    }
+});
+
+refreshSessionsButton.addEventListener("click", loadSessions);
 
 logoutButton.addEventListener("click", async () => {
     try {
@@ -1034,10 +1058,6 @@ logoutButton.addEventListener("click", async () => {
         alert("Не вдалося вийти із системи.");
     }
 });
-
-// =====================================================
-// ПЕРЕВІРКА АДМІНІСТРАТОРА
-// =====================================================
 
 onAuthStateChanged(auth, async user => {
     if (!user) {
@@ -1074,7 +1094,6 @@ onAuthStateChanged(auth, async user => {
 
         sessionDate.min = getLocalDateString();
         sessionDate.value = getLocalDateString();
-
         sessionTime.value = "09:00";
 
         refreshAccessCode();

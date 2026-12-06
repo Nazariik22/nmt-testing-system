@@ -1,170 +1,145 @@
 
 <!DOCTYPE html>
 <html lang="uk">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Планування тестування | NMT System</title>
-
+    <title>Керування тестуваннями | NMT System</title>
     <link rel="stylesheet" href="../css/main.css">
     <link rel="stylesheet" href="../css/test-sessions.css">
 </head>
-
 <body>
-
-    <div class="sessions-page">
-
-        <header class="sessions-header">
-            <div>
-                <a href="dashboard.html" class="back-link">← До кабінету</a>
-                <h1>Планування тестування</h1>
-                <p>Створення та налаштування тестування для учнів класу</p>
+    <header class="dashboard-header">
+        <div class="header-container">
+            <div class="header-brand">
+                <a href="../admin/dashboard.html" class="logo-link">
+                    NMT System
+                </a>
             </div>
 
             <div class="header-user">
                 <span id="header-user-name">Адміністратор</span>
-                <button id="logout-button" class="logout-button">Вийти</button>
+                <button id="logout-button" class="secondary-button" type="button">
+                    Вийти
+                </button>
             </div>
-        </header>
+        </div>
+    </header>
 
-        <main class="sessions-container">
-
-            <section class="sessions-intro">
-                <h2>Нове тестування</h2>
-                <p>
-                    Оберіть клас, дату проведення, тести та налаштуйте
-                    блоки тестування і перерви між ними.
+    <main class="page-container">
+        <div class="page-heading">
+            <div>
+                <a href="../admin/dashboard.html" class="back-link">
+                    ← До панелі адміністратора
+                </a>
+                <h1>Керування тестуваннями</h1>
+                <p class="muted-text">
+                    Створення, призначення та керування тестуваннями для учнів
                 </p>
-            </section>
+            </div>
+        </div>
+
+        <section class="form-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Нове тестування</h2>
+                    <p class="muted-text">
+                        Налаштуйте параметри тестування та призначте його класу
+                    </p>
+                </div>
+            </div>
 
             <form id="session-form">
+                <section class="form-card">
+                    <h3>1. Основні параметри</h3>
 
-                <section class="form-section">
-
-                    <div class="section-heading">
-                        <span class="section-number">1</span>
-                        <div>
-                            <h3>Основні параметри</h3>
-                            <p>Визначте клас і час проведення тестування</p>
-                        </div>
+                    <div class="form-group">
+                        <label for="session-title">
+                            Назва тестування
+                        </label>
+                        <input
+                            type="text"
+                            id="session-title"
+                            placeholder="Наприклад: Підготовка до НМТ — грудень"
+                            maxlength="150"
+                            required
+                        >
                     </div>
 
-                    <div class="form-grid">
-
+                    <div class="form-row">
                         <div class="form-group">
-                            <label for="session-title">Назва тестування</label>
-                            <input
-                                type="text"
-                                id="session-title"
-                                placeholder="Наприклад, Діагностичне тестування"
-                                required
-                                maxlength="100"
-                            >
-                        </div>
-
-                        <div class="form-group">
-                            <label for="session-class">Клас</label>
+                            <label for="session-class">
+                                Клас
+                            </label>
                             <select id="session-class" required>
                                 <option value="">Завантаження класів...</option>
                             </select>
                         </div>
 
                         <div class="form-group">
-                            <label for="session-date">Дата проведення</label>
-                            <input type="date" id="session-date" required>
+                            <label for="session-date">
+                                Дата проведення
+                            </label>
+                            <input
+                                type="date"
+                                id="session-date"
+                                required
+                            >
                         </div>
 
                         <div class="form-group">
-                            <label for="session-time">Час початку</label>
-                            <input type="time" id="session-time" value="09:00" required>
+                            <label for="session-time">
+                                Час початку
+                            </label>
+                            <input
+                                type="time"
+                                id="session-time"
+                                value="09:00"
+                                required
+                            >
                         </div>
-
                     </div>
-
-                    <div class="info-note">
-                        <strong>Зверніть увагу.</strong>
-                        Учні зможуть увійти до тестування не раніше зазначених
-                        дати й часу. Особистий таймер кожного учня почнеться
-                        після успішного входу за кодом.
-                    </div>
-
                 </section>
 
-
-                <section class="form-section">
-
-                    <div class="section-heading">
-                        <span class="section-number">2</span>
-                        <div>
-                            <h3>Вибір тестів</h3>
-                            <p>Можна призначити від одного до чотирьох предметів</p>
-                        </div>
-                    </div>
+                <section class="form-card">
+                    <h3>2. Вибір тестів</h3>
+                    <p class="muted-text">
+                        Оберіть від одного до чотирьох опублікованих тестів.
+                        Один предмет можна додати лише один раз.
+                    </p>
 
                     <div id="subject-slots" class="subject-slots">
-
-                        <div class="loading-message">
-                            Завантаження опублікованих тестів...
-                        </div>
-
+                        <p class="muted-text">
+                            Завантаження доступних тестів...
+                        </p>
                     </div>
-
-                    <div class="info-note">
-                        Для кожного предмета оберіть один опублікований тест.
-                        Один і той самий предмет не можна додати двічі.
-                    </div>
-
                 </section>
 
-
-                <section class="form-section">
-
-                    <div class="section-heading">
-                        <span class="section-number">3</span>
-                        <div>
-                            <h3>Блоки тестування</h3>
-                            <p>
-                                Об'єднайте предмети в блоки та визначте
-                                тривалість роботи й перерв
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="info-note">
-                        Кожен предмет можна призначити до окремого блоку
-                        або об'єднати кілька предметів в один блок.
-                        Наприклад: два предмети в першому блоці,
-                        два — у другому.
-                    </div>
+                <section class="form-card">
+                    <h3>3. Налаштування блоків</h3>
+                    <p class="muted-text">
+                        Для кожного блоку встановіть тривалість.
+                        За потреби визначте тривалість перерв між блоками.
+                    </p>
 
                     <div id="blocks-settings" class="blocks-settings">
                         <p class="muted-text">
                             Спочатку оберіть тести та призначте їм блоки.
                         </p>
                     </div>
-
                 </section>
 
+                <section class="form-card">
+                    <h3>4. Код доступу</h3>
+                    <p class="muted-text">
+                        Код буде потрібний учням для приєднання до тестування.
+                    </p>
 
-                <section class="form-section">
-
-                    <div class="section-heading">
-                        <span class="section-number">4</span>
-                        <div>
-                            <h3>Код доступу</h3>
-                            <p>Унікальний код для входу учнів до тестування</p>
-                        </div>
-                    </div>
-
-                    <div class="access-code-panel">
-
-                        <div>
-                            <label>Код доступу</label>
-                            <div id="access-code" class="access-code">
-                                Буде згенеровано під час створення
-                            </div>
+                    <div class="access-code-container">
+                        <div class="access-code-display">
+                            <span id="access-code">
+                                Завантаження...
+                            </span>
                         </div>
 
                         <button
@@ -172,28 +147,14 @@
                             id="generate-code-button"
                             class="secondary-button"
                         >
-                            Згенерувати код
+                            Згенерувати інший код
                         </button>
-
                     </div>
-
-                    <p class="muted-text">
-                        Код не замінює авторизацію. Увійти зможуть лише
-                        авторизовані учні, облікові записи яких належать
-                        до вибраного класу.
-                    </p>
-
                 </section>
-
 
                 <div id="form-message" class="form-message" hidden></div>
 
                 <div class="form-actions">
-
-                    <a href="dashboard.html" class="cancel-button">
-                        Скасувати
-                    </a>
-
                     <button
                         type="submit"
                         id="create-session-button"
@@ -201,35 +162,36 @@
                     >
                         Створити тестування
                     </button>
-
                 </div>
-
             </form>
+        </section>
 
-            <section class="created-session-section">
-
-                <div class="section-heading">
-                    <div>
-                        <h2>Заплановані тестування</h2>
-                        <p>Список створених адміністратором сесій</p>
-                    </div>
-
-                    <button id="refresh-sessions-button" class="secondary-button">
-                        ↻ Оновити
-                    </button>
+        <section class="created-session-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Заплановані тестування</h2>
+                    <p class="muted-text">
+                        Список створених адміністратором тестувань
+                    </p>
                 </div>
 
-                <div id="sessions-list" class="sessions-list">
-                    <p class="muted-text">Завантаження...</p>
-                </div>
+                <button
+                    id="refresh-sessions-button"
+                    class="secondary-button"
+                    type="button"
+                >
+                    ↻ Оновити
+                </button>
+            </div>
 
-            </section>
-
-        </main>
-
-    </div>
+            <div id="sessions-list" class="sessions-list">
+                <p class="muted-text">
+                    Завантаження...
+                </p>
+            </div>
+        </section>
+    </main>
 
     <script type="module" src="../js/admin/test-sessions.js"></script>
-
 </body>
 </html>

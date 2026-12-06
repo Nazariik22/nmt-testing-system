@@ -1,4 +1,4 @@
-
+import { scoreStudentAttempt } from "./score-test.js";
 import { auth, db } from "../config/firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
@@ -58,6 +58,18 @@ function escapeHTML(value) {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
+}
+
+async function typesetMath(container = document.getElementById("runner-subject-content")) {
+    if (!container || !window.MathJax) return;
+
+    try {
+        await window.MathJax.startup.promise;
+        window.MathJax.typesetClear([container]);
+        await window.MathJax.typesetPromise([container]);
+    } catch (error) {
+        console.error("Помилка відображення математичних формул:", error);
+    }
 }
 
 function formatTime(seconds) {
@@ -304,8 +316,8 @@ async function loadSession() {
         throw new Error("Це тестування не призначене вашому класу.");
     }
 
-    if (!["scheduled", "active"].includes(session.status)) {
-        throw new Error("Тестування завершено або скасовано.");
+    if (!["scheduled", "active", "completed"].includes(session.status)) {
+        throw new Error("Тестування скасовано або воно недоступне.");
     }
 
     if (!session.plannedAt?.toDate) {
@@ -347,7 +359,9 @@ async function createOrLoadAttempt() {
         currentBlockNumber = Number(currentAttempt.currentBlock || 1);
         return;
     }
-
+    if (currentSession.status === "completed") {
+        throw new Error("Тестування завершено. Нову спробу створити неможливо.");
+    }
     const storedCode = sessionStorage.getItem(`nmt_access_${sessionId}`);
 
     if (!storedCode || !/^[A-HJ-NP-Z2-9]{8}$/.test(storedCode)) {
@@ -433,7 +447,7 @@ function saveQuestion(key) {
         return Promise.reject(new Error("Спочатку заповніть усі частини завдання."));
     }
 
-    savingPromise = savingPromise.catch(() => {}).then(async () => {
+    savingPromise = savingPromise.catch(() => { }).then(async () => {
         const valueToSave = JSON.parse(JSON.stringify(answers[key]));
         const nextSavedAnswers = { ...savedAnswers, [key]: valueToSave };
 
@@ -505,15 +519,15 @@ function renderChoiceOptions(question, key, mode = "single") {
     return `
         <div class="runner-options">
             ${options.map((option, index) => {
-                const value = typeof option === "object"
-                    ? option.text ?? option.label ?? ""
-                    : option;
+        const value = typeof option === "object"
+            ? option.text ?? option.label ?? ""
+            : option;
 
-                const checked = mode === "multiple"
-                    ? Array.isArray(selected) && selected.includes(index)
-                    : Number(selected) === index;
+        const checked = mode === "multiple"
+            ? Array.isArray(selected) && selected.includes(index)
+            : Number(selected) === index;
 
-                return `
+        return `
                     <label class="runner-option ${checked ? "selected" : ""}">
                         <input type="${mode === "multiple" ? "checkbox" : "radio"}"
                             name="${escapeHTML(key)}"
@@ -524,7 +538,7 @@ function renderChoiceOptions(question, key, mode = "single") {
                         <span class="runner-option-text">${escapeHTML(value)}</span>
                     </label>
                 `;
-            }).join("")}
+    }).join("")}
         </div>
     `;
 }
@@ -540,12 +554,12 @@ function renderMatching(question, key) {
                 <div class="runner-matching-column">
                     <h4>Поняття</h4>
                     ${leftItems.map((item, index) => {
-                        const label = typeof item === "object"
-                            ? item.text ?? item.label ?? ""
-                            : item;
-                        const connected = selected[index] !== undefined;
+        const label = typeof item === "object"
+            ? item.text ?? item.label ?? ""
+            : item;
+        const connected = selected[index] !== undefined;
 
-                        return `
+        return `
                             <button type="button"
                                 class="runner-match-item ${connected ? "paired" : ""}"
                                 data-match-left="${index}">
@@ -554,19 +568,19 @@ function renderMatching(question, key) {
                                 ${connected ? `<span class="runner-match-pair-label">${String.fromCharCode(65 + Number(selected[index]))}</span>` : ""}
                             </button>
                         `;
-                    }).join("")}
+    }).join("")}
                 </div>
                 <div class="runner-matching-column">
                     <h4>Варіанти відповідей</h4>
                     ${rightItems.map((item, index) => {
-                        const label = typeof item === "object"
-                            ? item.text ?? item.label ?? ""
-                            : item;
-                        const connected = Object.values(selected).some(
-                            value => Number(value) === index
-                        );
+        const label = typeof item === "object"
+            ? item.text ?? item.label ?? ""
+            : item;
+        const connected = Object.values(selected).some(
+            value => Number(value) === index
+        );
 
-                        return `
+        return `
                             <button type="button"
                                 class="runner-match-item ${connected ? "paired" : ""}"
                                 data-match-right="${index}">
@@ -575,7 +589,7 @@ function renderMatching(question, key) {
                                 ${connected ? `<span class="runner-match-pair-label">Обрано</span>` : ""}
                             </button>
                         `;
-                    }).join("")}
+    }).join("")}
                 </div>
                 <svg class="runner-matching-lines" aria-hidden="true"></svg>
             </div>
@@ -616,11 +630,11 @@ function renderQuestion(question, test, index) {
         content = `
             <div class="runner-sequence-list">
                 ${items.map((item, itemIndex) => {
-                    const label = typeof item === "object"
-                        ? item.text ?? item.label ?? ""
-                        : item;
+            const label = typeof item === "object"
+                ? item.text ?? item.label ?? ""
+                : item;
 
-                    return `
+            return `
                         <div class="runner-sequence-item">
                             <span>${escapeHTML(label)}</span>
                             <select class="runner-answer-input"
@@ -637,7 +651,7 @@ function renderQuestion(question, test, index) {
                             </select>
                         </div>
                     `;
-                }).join("")}
+        }).join("")}
             </div>
         `;
     } else if (type === "biologyGroups") {
@@ -724,17 +738,17 @@ function renderQuestionNavigation(test) {
             <h3 class="runner-navigation-title">Завдання</h3>
             <div class="runner-navigation-grid">
                 ${(test.questions || []).map((question, index) => {
-                    const key = getQuestionKey(test.id, question);
-                    const saved = savedKeys.has(key) && !dirtyKeys.has(key);
+        const key = getQuestionKey(test.id, question);
+        const saved = savedKeys.has(key) && !dirtyKeys.has(key);
 
-                    return `
+        return `
                         <button type="button"
                             class="runner-nav-number ${saved ? "saved" : ""}"
                             data-nav-index="${index}">
                             ${escapeHTML(question.number)}
                         </button>
                     `;
-                }).join("")}
+    }).join("")}
             </div>
             <div class="runner-navigation-legend">
                 <span class="runner-legend-item">
@@ -763,8 +777,8 @@ function renderCurrentSubject() {
         <h3 class="runner-test-heading">${escapeHTML(test.subject || test.title)}</h3>
         <div class="runner-questions">
             ${(test.questions || []).map((question, index) =>
-                renderQuestion(question, test, index)
-            ).join("")}
+        renderQuestion(question, test, index)
+    ).join("")}
         </div>
     `;
 
@@ -777,6 +791,7 @@ function renderCurrentSubject() {
     updateQuestionSaveStatuses();
     updateProgress();
     updateFormulaAvailability();
+    typesetMath(container);
 }
 
 function attachSubjectTabs() {
@@ -1390,17 +1405,25 @@ function attachFinishBlockButton() {
     if (!button) return;
 
     button.addEventListener("click", async () => {
-        const unsaved = dirtyKeys.size;
+        const unsaved = [...dirtyKeys].filter(key => {
+            const question = findQuestion(key);
+            return question && hasAnswer(question, answers[key]);
+        }).length;
 
-        if (unsaved > 0) {
-            const confirmed = confirm(
-                `У вас є ${unsaved} незбережених завдань. Вони не будуть збережені. Завершити блок?`
-            );
+        const incomplete = [...dirtyKeys].length - unsaved;
 
-            if (!confirmed) return;
-        } else if (!confirm("Завершити цей блок? Повернутися до нього буде неможливо.")) {
-            return;
+        let message = "Завершити цей блок? Повернутися до нього буде неможливо.";
+
+        if (unsaved || incomplete) {
+            message =
+                `Буде автоматично збережено незбережених відповідей: ${unsaved}.` +
+                (incomplete
+                    ? `\nНезаповнених або неповних відповідей, які не будуть збережені: ${incomplete}.`
+                    : "") +
+                "\n\nЗавершити блок?";
         }
+
+        if (!confirm(message)) return;
 
         await finishCurrentBlock();
     });
@@ -1412,6 +1435,7 @@ async function finishCurrentBlock() {
     isFinishing = true;
 
     const button = document.getElementById("runner-finish-block");
+    let stage = "Початок завершення блоку";
 
     if (button) {
         button.disabled = true;
@@ -1419,12 +1443,26 @@ async function finishCurrentBlock() {
     }
 
     try {
-        await savingPromise;
+        stage = "Зупинка таймера";
 
         if (timerInterval) clearInterval(timerInterval);
         timerInterval = null;
 
         hideFormulaPanel();
+
+        stage = "Збереження відповідей";
+
+        const unsavedKeys = [...dirtyKeys];
+
+        for (const key of unsavedKeys) {
+            const question = findQuestion(key);
+
+            if (question && hasAnswer(question, answers[key])) {
+                await saveQuestion(key);
+            }
+        }
+
+        await savingPromise;
 
         const breakMinutes = Number(currentBlock.breakAfterMinutes || 0);
         const nextNumber = currentBlockNumber + 1;
@@ -1434,16 +1472,34 @@ async function finishCurrentBlock() {
         );
 
         if (nextNumber > currentSession.blocks.length) {
+            stage = "Автоматичне оцінювання";
+
+            const result = await scoreStudentAttempt({
+                sessionId,
+                studentId: currentUser.uid,
+                session: currentSession,
+                attempt: {
+                    ...currentAttempt,
+                    answers: { ...savedAnswers }
+                }
+            });
+
+            stage = "Оновлення статусу спроби";
+
             await updateAttempt({
                 status: "completed",
                 currentBlock: currentBlockNumber
             });
 
-            showCompletedScreen();
+            stage = "Відображення результатів";
+
+            showCompletedScreen(result);
             return;
         }
 
         if (breakMinutes > 0) {
+            stage = "Збереження статусу перерви";
+
             await updateAttempt({
                 status: "break",
                 currentBlock: nextNumber
@@ -1453,10 +1509,21 @@ async function finishCurrentBlock() {
             return;
         }
 
+        stage = "Запуск наступного блоку";
+
         await startNextBlock(nextNumber);
+
     } catch (error) {
-        console.error(error);
-        showRunnerNotice("Не вдалося завершити блок. Перевірте з'єднання.");
+        console.error("Помилка завершення тестування:", {
+            stage,
+            code: error.code,
+            message: error.message,
+            error
+        });
+
+        showRunnerNotice(
+            error.message || "Не вдалося завершити блок. Перевірте з'єднання."
+        );
 
         isFinishing = false;
 
@@ -1469,15 +1536,12 @@ async function finishCurrentBlock() {
 
 function showBreakScreen(nextNumber, minutes) {
     hideFormulaPanel();
-
     const key = `nmt_break_${currentAttempt.id}_${nextNumber}`;
     let end = Number(sessionStorage.getItem(key));
-
     if (!end) {
         end = Date.now() + minutes * 60 * 1000;
         sessionStorage.setItem(key, String(end));
     }
-
     placeholderElement.innerHTML = `
         <div class="runner-workspace">
             <div class="runner-break-screen">
@@ -1507,7 +1571,6 @@ function showBreakScreen(nextNumber, minutes) {
             startNextBlock(nextNumber).catch(error => showError(error.message));
         }
     }
-
     tick();
     breakInterval = setInterval(tick, 1000);
 }
@@ -1515,58 +1578,83 @@ function showBreakScreen(nextNumber, minutes) {
 async function startNextBlock(number) {
     currentBlockNumber = number;
     currentBlock = getBlockByNumber(number);
-
     if (!currentBlock) {
         throw new Error(`Не знайдено блок ${number}.`);
     }
-
     await loadBlockTests(currentBlock);
-
     await updateAttempt({
         status: "in_progress",
         currentBlock: number,
         currentTestIndex: 0
     });
-
     isFinishing = false;
-
     renderBlockInterface();
     startBlockTimer();
 }
 
-function showCompletedScreen() {
+function showCompletedScreen(result = null) {
     if (timerInterval) clearInterval(timerInterval);
     if (breakInterval) clearInterval(breakInterval);
-
     timerInterval = null;
     breakInterval = null;
-
     hideFormulaPanel();
+    let resultsHTML = "";
+    if (result && Array.isArray(result.subjects)) {
+        resultsHTML = `
+            <div class="runner-results">
+                <h3>Ваші результати</h3>
 
+                <div class="runner-result-total">
+                    <span>Загальний результат</span>
+                    <strong>
+                        ${result.totalScore} із ${result.totalMaxScore}
+                    </strong>
+                    <span>
+                        ${Number(result.averagePercent || 0).toFixed(2)}%
+                    </span>
+                </div>
+
+                <div class="runner-result-subjects">
+                    ${result.subjects.map(item => `
+                        <div class="runner-result-subject">
+                            <span>${escapeHTML(item.subject || item.title)}</span>
+                            <strong>
+                                ${item.score} із ${item.maxScore} балів
+                            </strong>
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
+        `;
+    } else {
+        resultsHTML = `
+            <p class="runner-muted">
+                Не вдалося отримати результати тестування.
+                Зверніться до адміністратора.
+            </p>
+        `;
+    }
     placeholderElement.innerHTML = `
         <div class="runner-workspace">
             <div class="runner-completed-screen">
                 <h2>Тестування завершено</h2>
-                <p>Ваші збережені відповіді зафіксовано.</p>
-                <p class="runner-muted">
-                    Результати будуть відображені після перевірки відповідей.
-                </p>
+                <p>Ваші відповіді збережено та перевірено.</p>
+
+                ${resultsHTML}
+
                 <a href="dashboard.html" class="runner-primary-button">
                     Повернутися до кабінету
                 </a>
             </div>
         </div>
     `;
-
     placeholderElement.hidden = false;
 }
 
 async function startRunner() {
     await loadStudentProfile(currentUser);
     await loadSession();
-
     titleElement.textContent = currentSession.title || "Проходження тестування";
-
     descriptionElement.textContent =
         `${currentSession.className || "Ваш клас"} · ` +
         (currentSession.subjects || [])
@@ -1575,21 +1663,25 @@ async function startRunner() {
 
     attachFormulaPanel();
     attachFullscreenButton();
-
     await createOrLoadAttempt();
-
     loadingElement.hidden = true;
     errorElement.hidden = true;
-
     if (currentAttempt.status === "completed") {
-        showCompletedScreen();
+        const resultSnapshot = await getDoc(
+            doc(db, "testResults", `${sessionId}_${currentUser.uid}`)
+        );
+
+        if (resultSnapshot.exists()) {
+            showCompletedScreen(resultSnapshot.data());
+        } else {
+            showCompletedScreen();
+        }
+
         return;
     }
-
     if (currentAttempt.status === "blocked") {
         throw new Error("Вашу спробу заблоковано. Зверніться до адміністратора.");
     }
-
     if (currentAttempt.status === "break") {
         const nextNumber = currentBlockNumber;
         const previous = getBlockByNumber(nextNumber - 1);
@@ -1597,23 +1689,17 @@ async function startRunner() {
         if (!previous) {
             throw new Error("Не вдалося відновити перерву.");
         }
-
         showBreakScreen(
             nextNumber,
             Number(previous.breakAfterMinutes || 0)
         );
-
         return;
     }
-
     currentBlock = getBlockByNumber(currentBlockNumber);
-
     if (!currentBlock) {
         throw new Error("Не вдалося визначити поточний блок тестування.");
     }
-
     await loadBlockTests(currentBlock);
-
     renderBlockInterface();
     startBlockTimer();
 }
@@ -1623,9 +1709,7 @@ onAuthStateChanged(auth, async user => {
         window.location.href = "../index.html";
         return;
     }
-
     currentUser = user;
-
     try {
         await startRunner();
     } catch (error) {

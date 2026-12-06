@@ -1,8 +1,4 @@
-// =====================================================
-// NMT SYSTEM — БЕЗПЕЧНІ КОПІЇ ТЕСТІВ ДЛЯ УЧНІВ
-// =====================================================
 
-// Поля, які не повинні потрапляти до учнівських копій.
 const ANSWER_FIELDS = new Set([
     "correctIndex",
     "correctIndices",
@@ -19,10 +15,6 @@ const ANSWER_FIELDS = new Set([
     "explanation"
 ]);
 
-// =====================================================
-// РЕКУРСИВНЕ КОПІЮВАННЯ ТА ОЧИЩЕННЯ ЗАВДАННЯ
-// =====================================================
-
 export function sanitizeQuestion(question) {
     if (Array.isArray(question)) {
         return question.map(sanitizeQuestion);
@@ -37,7 +29,6 @@ export function sanitizeQuestion(question) {
     for (const [key, value] of Object.entries(question)) {
         const normalizedKey = key.toLowerCase();
 
-        // Видаляємо всі поля з правильними відповідями.
         if (
             ANSWER_FIELDS.has(normalizedKey) ||
             normalizedKey.startsWith("correct") ||
@@ -52,10 +43,6 @@ export function sanitizeQuestion(question) {
     return sanitized;
 }
 
-// =====================================================
-// ОЧИЩЕННЯ МАСИВУ ЗАВДАНЬ
-// =====================================================
-
 export function sanitizeQuestions(questions) {
     if (!Array.isArray(questions)) {
         throw new Error("У тесті відсутній список завдань.");
@@ -64,44 +51,67 @@ export function sanitizeQuestions(questions) {
     return questions.map(sanitizeQuestion);
 }
 
-// =====================================================
-// СТВОРЕННЯ КОПІЇ ТЕСТУ ДЛЯ УЧНЯ
-// =====================================================
+function createSequenceIds(question) {
+    if (question.type !== "sequence" || !Array.isArray(question.items)) {
+        return question;
+    }
+
+    return {
+        ...question,
+        sequenceItemIds: question.items.map(() => crypto.randomUUID())
+    };
+}
+
+
+export function prepareAnswerKeyQuestions(questions) {
+    if (!Array.isArray(questions)) {
+        throw new Error("У тесті відсутній список завдань.");
+    }
+
+    return questions.map(question => {
+        if (
+            question.type !== "sequence" ||
+            !Array.isArray(question.items)
+        ) {
+            return { ...question };
+        }
+
+        return {
+            ...question,
+            items: [...question.items],
+            sequenceItemIds: question.items.map(() => crypto.randomUUID())
+        };
+    });
+}
 
 export function buildStudentTestCopy({
     sessionId,
     classId,
     testId,
-    testData
+    testData,
+    preparedQuestions
 }) {
     if (!sessionId || !classId || !testId || !testData) {
-        throw new Error(
-            "Недостатньо даних для створення копії тесту."
-        );
+        throw new Error("Недостатньо даних для створення копії тесту.");
     }
 
     if (
-        !Array.isArray(testData.questions) ||
-        testData.questions.length === 0
+        !Array.isArray(preparedQuestions) ||
+        preparedQuestions.length === 0
     ) {
-        throw new Error(
-            `Тест «${testData.title || testId}» не містить завдань.`
-        );
+        throw new Error("Не підготовлено завдання для копії тесту.");
     }
 
-    const questions = sanitizeQuestions(testData.questions);
+    const questions = sanitizeQuestions(preparedQuestions);
 
     return {
         sessionId,
         classId,
         testId,
-
         title: testData.title || "Тестування",
         description: testData.description || "",
         subject: testData.subject || "",
-
         structureVersion: testData.structureVersion ?? 1,
-
         questionCount: questions.length,
         questions
     };

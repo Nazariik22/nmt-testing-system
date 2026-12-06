@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 
@@ -13,11 +12,18 @@
     <link rel="stylesheet" href="../css/preview-test.css">
 
     <!-- Налаштування MathJax для математичних формул -->
+
     <script>
         window.MathJax = {
             tex: {
-                inlineMath: [['\\(', '\\)']],
-                displayMath: [['\\[', '\\]']]
+                inlineMath: [
+                    ['$', '$'],
+                    ['\\(', '\\)']
+                ],
+                displayMath: [
+                    ['$$', '$$'],
+                    ['\\[', '\\]']
+                ]
             },
             options: {
                 skipHtmlTags: [
@@ -35,10 +41,7 @@
         };
     </script>
 
-    <!-- Бібліотека MathJax -->
-    <script
-        defer
-        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
     </script>
 
 </head>
@@ -59,9 +62,7 @@
                 </div>
             </div>
 
-            <a href="tests.html"
-               class="preview-back-btn"
-               data-preview-back>
+            <a href="tests.html" class="preview-back-btn" data-preview-back>
                 ← Повернутися назад
             </a>
 
@@ -109,10 +110,7 @@
 
                 <label class="preview-switch">
 
-                    <input
-                        type="checkbox"
-                        id="showAnswersToggle"
-                    >
+                    <input type="checkbox" id="showAnswersToggle">
 
                     <span class="preview-switch-slider"></span>
 
@@ -158,10 +156,7 @@
 
 
             <!-- Повідомлення -->
-            <div
-                class="preview-message"
-                id="previewMessage"
-                hidden>
+            <div class="preview-message" id="previewMessage" hidden>
             </div>
 
 
@@ -181,10 +176,7 @@
                 </div>
 
 
-                <div
-                    class="preview-empty"
-                    id="previewEmpty"
-                    hidden>
+                <div class="preview-empty" id="previewEmpty" hidden>
 
                     <div class="preview-empty-icon">▤</div>
 
@@ -197,9 +189,7 @@
                 </div>
 
 
-                <div
-                    class="preview-questions"
-                    id="previewQuestions">
+                <div class="preview-questions" id="previewQuestions">
                 </div>
 
             </section>
@@ -208,9 +198,7 @@
             <!-- Нижня панель -->
             <div class="preview-bottom-actions">
 
-                <a href="tests.html"
-                   class="preview-bottom-back"
-                   data-preview-back>
+                <a href="tests.html" class="preview-bottom-back" data-preview-back>
                     ← Повернутися назад
                 </a>
 
@@ -226,14 +214,13 @@
     </div>
 
 
-   
+
 
 
     <!-- Основний JavaScript попереднього перегляду -->
-    <script
-        type="module"
-        src="../js/tests/preview-test.js">
+    <script type="module" src="../js/tests/preview-test.js">
     </script>
 
 </body>
+
 </html>

@@ -1,39 +1,40 @@
-// =====================================================
-// NMT SYSTEM — СТРУКТУРИ ТЕСТІВ
-// =====================================================
 
-// Типи завдань, які підтримує конструктор
 export const QUESTION_TYPES = {
     single: {
         id: "single",
         name: "Одна правильна відповідь",
         description: "Вибір одного правильного варіанта відповіді"
     },
-
     matching: {
         id: "matching",
         name: "Встановлення відповідності",
         description: "Установлення логічних пар"
     },
-
     sequence: {
         id: "sequence",
         name: "Встановлення послідовності",
         description: "Розташування елементів у правильному порядку"
     },
-
     multiple: {
         id: "multiple",
+        name: "Вибір кількох відповідей",
+        description: "Вибір кількох правильних варіантів"
+    },
+    select3: {
+        id: "select3",
         name: "Вибір трьох відповідей",
         description: "Вибір трьох правильних варіантів"
     },
-
+    biologyGroups: {
+        id: "biologyGroups",
+        name: "Завдання з біологічними групами",
+        description: "Вибір правильних відповідей у групах"
+    },
     short: {
         id: "short",
         name: "Коротка відповідь",
         description: "Введення числової відповіді"
     },
-
     cloze: {
         id: "cloze",
         name: "Заповнення пропусків",
@@ -41,45 +42,40 @@ export const QUESTION_TYPES = {
     }
 };
 
-
-// Назви типів завдань для відображення в конструкторі
 export const QUESTION_LABELS = {
     single: "Одна правильна відповідь",
     matching: "Встановлення відповідності",
     sequence: "Встановлення послідовності",
+    multiple: "Вибір кількох відповідей",
     select3: "Вибір трьох відповідей",
     biologyGroups: "Завдання з біологічними групами",
     short: "Коротка відповідь",
     cloze: "Заповнення пропусків"
 };
 
-
-// =====================================================
-// СТРУКТУРИ ПРЕДМЕТІВ
-// =====================================================
-
 export const TEST_STRUCTURES = {
-
     "Українська мова": {
         totalQuestions: 30,
         questionDistribution: {
             single: 25,
             matching: 5
         },
+        matchingPairs: 4,
+        matchingOptions: 5,
         imagesAllowed: true,
         formulasAllowed: false
     },
-
     "Українська література": {
         totalQuestions: 30,
         questionDistribution: {
             single: 25,
             matching: 5
         },
+        matchingPairs: 4,
+        matchingOptions: 5,
         imagesAllowed: true,
         formulasAllowed: false
     },
-
     "Математика": {
         totalQuestions: 22,
         questionDistribution: {
@@ -87,10 +83,12 @@ export const TEST_STRUCTURES = {
             matching: 3,
             short: 4
         },
+        matchingPairs: 3,
+        matchingOptions: 4,
+        shortMaxScore: 2,
         imagesAllowed: true,
         formulasAllowed: true
     },
-
     "Історія України": {
         totalQuestions: 30,
         questionDistribution: {
@@ -99,10 +97,13 @@ export const TEST_STRUCTURES = {
             sequence: 3,
             multiple: 3
         },
+        matchingPairs: 4,
+        matchingOptions: 5,
+        sequenceItems: 3,
+        multipleMaxScore: 3,
         imagesAllowed: true,
         formulasAllowed: false
     },
-
     "Англійська мова": {
         totalQuestions: 32,
         questionDistribution: {
@@ -110,10 +111,11 @@ export const TEST_STRUCTURES = {
             matching: 11,
             cloze: 16
         },
+        matchingPairs: 1,
+        matchingOptions: 4,
         imagesAllowed: false,
         formulasAllowed: false
     },
-
     "Біологія": {
         totalQuestions: 30,
         questionDistribution: {
@@ -121,10 +123,12 @@ export const TEST_STRUCTURES = {
             matching: 4,
             multiple: 2
         },
+        matchingPairs: 4,
+        matchingOptions: 5,
+        biologyGroups: 3,
         imagesAllowed: true,
         formulasAllowed: false
     },
-
     "Географія": {
         totalQuestions: 30,
         questionDistribution: {
@@ -132,10 +136,11 @@ export const TEST_STRUCTURES = {
             short: 4,
             multiple: 6
         },
+        shortMaxScore: 2,
+        multipleMaxScore: 3,
         imagesAllowed: true,
         formulasAllowed: false
     },
-
     "Фізика": {
         totalQuestions: 22,
         questionDistribution: {
@@ -143,10 +148,12 @@ export const TEST_STRUCTURES = {
             matching: 2,
             short: 6
         },
+        matchingPairs: 3,
+        matchingOptions: 4,
+        shortMaxScore: 2,
         imagesAllowed: true,
         formulasAllowed: true
     },
-
     "Хімія": {
         totalQuestions: 24,
         questionDistribution: {
@@ -154,18 +161,17 @@ export const TEST_STRUCTURES = {
             matching: 2,
             short: 4
         },
+        matchingPairs: 3,
+        matchingOptions: 4,
+        shortMaxScore: 2,
         imagesAllowed: true,
         formulasAllowed: true
     }
 };
 
-
-// =====================================================
-// ОТРИМАННЯ СТРУКТУРИ ПРЕДМЕТА
-// =====================================================
-
 export function getSubjectStructure(subjectName) {
-    const structure = TEST_STRUCTURES[subjectName];
+    const normalizedName = String(subjectName ?? "").trim();
+    const structure = TEST_STRUCTURES[normalizedName];
 
     if (!structure) {
         return null;
@@ -179,25 +185,13 @@ export function getSubjectStructure(subjectName) {
     };
 }
 
-
-// =====================================================
-// ДОЗВОЛЕНІ ТИПИ ЗАВДАНЬ
-// =====================================================
-
 export function getAllowedQuestionTypes(subjectName) {
     const structure = getSubjectStructure(subjectName);
 
-    if (!structure) {
-        return [];
-    }
-
-    return Object.keys(structure.questionDistribution);
+    return structure
+        ? Object.keys(structure.questionDistribution)
+        : [];
 }
-
-
-// =====================================================
-// ПЕРЕВІРКА КІЛЬКОСТІ ЗАВДАНЬ
-// =====================================================
 
 export function validateQuestionCount(subjectName) {
     const structure = getSubjectStructure(subjectName);
@@ -213,11 +207,6 @@ export function validateQuestionCount(subjectName) {
     return actualCount === structure.totalQuestions;
 }
 
-
-// =====================================================
-// СТВОРЕННЯ ПОРОЖНІХ ЗАВДАНЬ
-// =====================================================
-
 export function createEmptyQuestions(subjectName) {
     const structure = getSubjectStructure(subjectName);
 
@@ -227,15 +216,10 @@ export function createEmptyQuestions(subjectName) {
 
     const questions = [];
 
-    for (const [type, count] of Object.entries(
-        structure.questionDistribution
-    )) {
-
+    for (const [type, count] of Object.entries(structure.questionDistribution)) {
         for (let i = 0; i < count; i++) {
-
             let questionType = type;
 
-            // У конструкторі ці типи мають окремі компоненти
             if (type === "multiple") {
                 questionType = subjectName === "Біологія"
                     ? "biologyGroups"
@@ -250,38 +234,45 @@ export function createEmptyQuestions(subjectName) {
             };
 
             switch (questionType) {
-
                 case "single":
                     question.options = ["", "", "", "", ""];
                     question.correctIndex = null;
                     break;
 
-                case "matching":
-                    question.leftItems = ["", "", "", ""];
-                    question.rightItems = ["", "", "", "", ""];
-                    question.correctMap = [null, null, null, null];
-                    break;
+                case "matching": {
+                    const pairs = structure.matchingPairs || 4;
+                    const options = structure.matchingOptions || pairs + 1;
 
-                case "sequence":
-                    question.items = ["", "", "", ""];
+                    question.leftItems = Array(pairs).fill("");
+                    question.rightItems = Array(options).fill("");
+                    question.correctMap = Array(pairs).fill(null);
                     break;
+                }
+
+                case "sequence": {
+                    const itemsCount = structure.sequenceItems || 4;
+
+                    question.items = Array(itemsCount).fill("");
+                    break;
+                }
 
                 case "select3":
-                    question.options = [
-                        "", "", "", "", "", "", ""
-                    ];
+                    question.options = ["", "", "", "", "", "", ""];
                     question.correctIndices = [];
                     break;
 
-                case "biologyGroups":
+                case "biologyGroups": {
+                    const groupsCount = structure.biologyGroups || 3;
+
                     question.groups = Array.from(
-                        { length: 3 },
+                        { length: groupsCount },
                         () => ({
                             options: ["", "", "", ""],
                             correctIndex: null
                         })
                     );
                     break;
+                }
 
                 case "short":
                     question.correctAnswer = "";

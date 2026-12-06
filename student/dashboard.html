@@ -1,19 +1,15 @@
+
 <!DOCTYPE html>
 <html lang="uk">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Кабінет учня | NMT System</title>
-
     <link rel="stylesheet" href="../css/main.css">
     <link rel="stylesheet" href="../css/student.css">
 </head>
-
 <body>
-
     <div class="student-layout">
-
         <aside class="student-sidebar">
             <div class="sidebar-brand">
                 <div class="brand-icon">НМТ</div>
@@ -22,24 +18,20 @@
                     <span>Освітня платформа</span>
                 </div>
             </div>
-
             <nav class="sidebar-nav">
                 <a href="dashboard.html" class="nav-link active">
                     <span class="nav-icon">⌂</span>
                     Головна
                 </a>
-
                 <a href="#testing-section" class="nav-link">
                     <span class="nav-icon">▤</span>
                     Мої тестування
                 </a>
-
                 <a href="#results-section" class="nav-link">
                     <span class="nav-icon">▥</span>
                     Мої результати
                 </a>
             </nav>
-
             <div class="sidebar-bottom">
                 <div class="sidebar-user">
                     <div class="user-avatar" id="sidebar-avatar">У</div>
@@ -48,47 +40,35 @@
                         <span>Учень / учениця</span>
                     </div>
                 </div>
-
                 <button class="logout-button" id="logout-button">
                     <span>↪</span>
                     Вийти із системи
                 </button>
             </div>
         </aside>
-
         <main class="student-main">
-
             <header class="student-header">
                 <div>
                     <h1>Особистий кабінет</h1>
                     <p>Ваш навчальний простір для підготовки до НМТ</p>
                 </div>
-
                 <div class="header-user">
                     <div class="user-avatar" id="header-avatar">У</div>
                 </div>
             </header>
-
             <section class="welcome-section">
                 <div>
                     <span class="welcome-label">ОСОБИСТИЙ КАБІНЕТ</span>
                     <h2 id="welcome-name">Вітаємо!</h2>
-                    <p>
-                        Тут ви зможете переглядати призначені тестування
-                        та результати їх проходження.
-                    </p>
+                    <p>Тут ви зможете переглядати призначені тестування та результати їх проходження.</p>
                 </div>
-
                 <div class="welcome-decoration">НМТ</div>
             </section>
-
             <section class="profile-section">
                 <div class="section-heading">
                     <h2>Моя інформація</h2>
                 </div>
-
                 <div class="profile-grid">
-
                     <div class="info-card">
                         <div class="info-icon">👤</div>
                         <div>
@@ -96,7 +76,6 @@
                             <strong id="profile-name">Завантаження...</strong>
                         </div>
                     </div>
-
                     <div class="info-card">
                         <div class="info-icon">🎓</div>
                         <div>
@@ -104,20 +83,15 @@
                             <strong id="profile-class">Завантаження...</strong>
                         </div>
                     </div>
-
                     <div class="info-card">
                         <div class="info-icon">🔐</div>
                         <div>
                             <span>Статус облікового запису</span>
-                            <strong class="status-active" id="profile-status">
-                                Активний
-                            </strong>
+                            <strong class="status-active" id="profile-status">Активний</strong>
                         </div>
                     </div>
-
                 </div>
             </section>
-
             <section class="content-section" id="testing-section">
                 <div class="section-heading">
                     <div>
@@ -125,19 +99,13 @@
                         <p>Тестування, призначені адміністратором</p>
                     </div>
                 </div>
-
                 <div id="sessions-list" class="sessions-list"></div>
-
                 <div class="empty-state" id="sessions-empty">
                     <div class="empty-icon">▤</div>
                     <h3>Поки що немає призначених тестувань</h3>
-                    <p>
-                        Коли адміністратор призначить вам тестування,
-                        воно з'явиться в цьому розділі.
-                    </p>
+                    <p>Коли адміністратор призначить вам тестування, воно з'явиться в цьому розділі.</p>
                 </div>
             </section>
-
             <section class="content-section" id="results-section">
                 <div class="section-heading">
                     <div>
@@ -145,28 +113,22 @@
                         <p>Історія проходження тестувань</p>
                     </div>
                 </div>
-
-                <div class="empty-state compact">
+                <div id="results-list" class="results-list"></div>
+                <div class="empty-state compact" id="results-empty">
                     <div class="empty-icon">▥</div>
                     <h3>Результатів поки немає</h3>
-                    <p>Після проходження тестування тут відображатимуться ваші результати.</p>
+                    <p>Після оприлюднення результатів вони відображатимуться тут.</p>
                 </div>
             </section>
-
             <footer class="student-footer">
                 NMT System · Освітня платформа
             </footer>
-
         </main>
     </div>
-
     <div class="page-loading" id="page-loading">
         <div class="loading-spinner"></div>
         <p>Завантаження кабінету...</p>
     </div>
-
     <script type="module" src="../js/student/dashboard.js"></script>
-
 </body>
-
 </html>

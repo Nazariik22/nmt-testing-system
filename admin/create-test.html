@@ -1,26 +1,18 @@
 
 <!DOCTYPE html>
 <html lang="uk">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Створення тесту | NMT System</title>
-
     <link rel="stylesheet" href="../css/main.css">
     <link rel="stylesheet" href="../css/dashboard.css">
     <link rel="stylesheet" href="../css/tests.css">
     <link rel="stylesheet" href="../css/test-editor.css">
 </head>
-
 <body class="dashboard-body">
-
     <div class="dashboard-layout">
-
-        <!-- Бічна панель адміністратора -->
         <aside class="sidebar">
-
             <div class="sidebar-brand">
                 <div class="brand-logo">НМТ</div>
                 <div>
@@ -28,111 +20,70 @@
                     <span>Система тестування</span>
                 </div>
             </div>
-
             <div class="sidebar-section-title">ГОЛОВНЕ МЕНЮ</div>
-
             <nav class="sidebar-nav">
-
                 <a href="dashboard.html" class="nav-link">
                     <span class="nav-icon">⌂</span>
                     <span>Головна</span>
                 </a>
-
                 <a href="users.html" class="nav-link">
                     <span class="nav-icon">♙</span>
                     <span>Користувачі</span>
                 </a>
-
                 <a href="classes.html" class="nav-link">
                     <span class="nav-icon">▤</span>
                     <span>Класи</span>
                 </a>
-
                 <a href="tests.html" class="nav-link active">
                     <span class="nav-icon">▧</span>
                     <span>Банк тестів</span>
                 </a>
-
                 <div class="nav-link disabled">
                     <span class="nav-icon">◷</span>
                     <span>Тестування</span>
                     <span class="nav-soon">Згодом</span>
                 </div>
-
                 <div class="nav-link disabled">
                     <span class="nav-icon">▥</span>
                     <span>Статистика</span>
                     <span class="nav-soon">Згодом</span>
                 </div>
-
             </nav>
-
             <div class="sidebar-bottom">
-
                 <div class="sidebar-user">
                     <div class="user-avatar" id="sidebar-avatar">А</div>
-
                     <div class="sidebar-user-info">
-                        <strong id="sidebar-user-name">Адміністратор</strong>
+                        <strong id="sidebar-name">Адміністратор</strong>
                         <span>Адміністратор системи</span>
                     </div>
                 </div>
-
-                <button id="logoutBtn" class="logout-button">
+                <button id="logout-button" class="logout-button">
                     <span>↪</span> Вийти із системи
                 </button>
-
             </div>
-
         </aside>
-
-
-        <!-- Основна частина -->
         <main class="dashboard-main">
-
-            <!-- Заголовок сторінки -->
             <header class="dashboard-header">
-
                 <div>
-                    <div class="breadcrumb">
-                        Кабінет / Банк тестів / Створення тесту
-                    </div>
+                    <div class="breadcrumb">Кабінет / Банк тестів / Створення тесту</div>
                     <h1>Створення тесту</h1>
                 </div>
-
                 <div class="header-user">
                     <div class="header-user-info">
                         <strong id="header-user-name">Адміністратор</strong>
                         <span>Адміністратор системи</span>
                     </div>
-
                     <div class="user-avatar header-avatar" id="header-avatar">А</div>
                 </div>
-
             </header>
-
-
-            <!-- Вступний блок -->
             <section class="tests-intro">
-
                 <div class="tests-intro-text">
                     <h2>Новий тест</h2>
-                    <p>
-                        Створіть або відредагуйте тест відповідно до структури НМТ.
-                        Адміністратор може працювати з будь-яким навчальним предметом.
-                    </p>
+                    <p>Створіть або відредагуйте тест відповідно до структури НМТ. Адміністратор може працювати з будь-яким навчальним предметом.</p>
                 </div>
-
-                <a href="tests.html" class="editor-back-btn">
-                    ← До банку тестів
-                </a>
-
+                <a href="tests.html" class="editor-back-btn">← До банку тестів</a>
             </section>
-
-
-            <!-- КРОК 1. Основна інформація -->
             <section class="editor-section">
-
                 <div class="editor-section-heading">
                     <div>
                         <span class="editor-step">КРОК 1</span>
@@ -140,203 +91,75 @@
                         <p>Заповніть загальні відомості про тест</p>
                     </div>
                 </div>
-
                 <div class="editor-form-grid">
-
                     <div class="editor-field editor-field-full">
-                        <label for="testTitle">
-                            Назва тесту
-                            <span>*</span>
-                        </label>
-
-                        <input
-                            type="text"
-                            id="testTitle"
-                            placeholder="Наприклад, Тренувальний тест з математики"
-                            maxlength="150"
-                        >
+                        <label for="testTitle">Назва тесту <span>*</span></label>
+                        <input type="text" id="testTitle" placeholder="Наприклад, Тренувальний тест з математики" maxlength="150">
                     </div>
-
                     <div class="editor-field editor-field-full">
-                        <label for="testDescription">
-                            Опис тесту
-                        </label>
-
-                        <textarea
-                            id="testDescription"
-                            rows="3"
-                            maxlength="1000"
-                            placeholder="Коротко опишіть зміст тесту..."
-                        ></textarea>
+                        <label for="testDescription">Опис тесту</label>
+                        <textarea id="testDescription" rows="3" maxlength="1000" placeholder="Коротко опишіть зміст тесту..."></textarea>
                     </div>
-
                     <div class="editor-field editor-field-full">
-                        <label for="testSubject">
-                            Навчальний предмет
-                            <span>*</span>
-                        </label>
-
+                        <label for="testSubject">Навчальний предмет <span>*</span></label>
                         <select id="testSubject">
                             <option value="">Завантаження предметів...</option>
                         </select>
-
-                        <small>
-                            Адміністратор може створювати тести з будь-якого доступного предмета.
-                        </small>
+                        <small>Адміністратор може створювати тести з будь-якого доступного предмета.</small>
                     </div>
-
                 </div>
-
             </section>
-
-
-            <!-- КРОК 2. Структура тесту -->
             <section class="editor-section">
-
                 <div class="editor-section-heading">
                     <div>
                         <span class="editor-step">КРОК 2</span>
                         <h2>Структура тесту</h2>
-                        <p>
-                            Після вибору предмета тут відобразиться
-                            відповідна структура НМТ
-                        </p>
+                        <p>Після вибору предмета тут відобразиться відповідна структура НМТ</p>
                     </div>
                 </div>
-
                 <div class="editor-structure-empty" id="structureEmpty">
-
                     <div class="structure-empty-icon">▤</div>
-
                     <h3>Предмет ще не вибрано</h3>
-
-                    <p>
-                        Виберіть навчальний предмет, щоб переглянути
-                        кількість і типи завдань
-                    </p>
-
+                    <p>Виберіть навчальний предмет, щоб переглянути кількість і типи завдань</p>
                 </div>
-
                 <div class="editor-structure-content" id="structureContent" hidden>
-
                     <div class="structure-summary" id="structureSummary"></div>
-
                     <div class="structure-types" id="structureTypes"></div>
-
                 </div>
-
             </section>
-
-
-            <!-- КРОК 3. Завдання тесту -->
             <section class="editor-section">
-
                 <div class="editor-section-heading">
                     <div>
                         <span class="editor-step">КРОК 3</span>
                         <h2>Завдання тесту</h2>
-                        <p>
-                            Формуйте завдання відповідно до обраної структури
-                        </p>
+                        <p>Формуйте завдання відповідно до обраної структури</p>
                     </div>
                 </div>
-
                 <div class="editor-import-actions">
-
-                    <button
-                        type="button"
-                        class="editor-import-btn"
-                        id="excelImportBtn"
-                    >
-                        Імпорт завдань з Excel
-                    </button>
-
-                    <input
-                        type="file"
-                        id="excelFileInput"
-                        accept=".xlsx,.xls"
-                        hidden
-                    >
-
-                    <p class="editor-import-hint">
-                        Завантажте файл Excel із підготовленими завданнями.
-                    </p>
-
-                    <div
-                        id="excelImportStatus"
-                        class="editor-import-status"
-                        role="status"
-                        aria-live="polite"
-                    ></div>
-
+                    <button type="button" class="editor-import-btn" id="excelImportBtn">Імпорт завдань з Excel</button>
+                    <input type="file" id="excelFileInput" accept=".xlsx,.xls" hidden>
+                    <p class="editor-import-hint">Завантажте файл Excel із підготовленими завданнями.</p>
+                    <div id="excelImportStatus" class="editor-import-status" role="status" aria-live="polite"></div>
                 </div>
-
                 <div class="editor-questions-empty" id="questionsEmpty">
-
                     <div class="questions-empty-icon">＋</div>
-
                     <h3>Завдання ще не додані</h3>
-
-                    <p>
-                        Спочатку виберіть предмет і ознайомтеся
-                        зі структурою тесту
-                    </p>
-
+                    <p>Спочатку виберіть предмет і ознайомтеся зі структурою тесту</p>
                 </div>
-
                 <div id="questionsContainer"></div>
-
             </section>
-
-
-            <!-- Нижні кнопки -->
             <div class="editor-bottom-actions">
-
-                <a href="tests.html" class="editor-cancel-btn">
-                    Скасувати
-                </a>
-
-                <button
-                    type="button"
-                    class="editor-preview-btn"
-                    id="previewTestBtn"
-                >
-                    Попередній перегляд
-                </button>
-
-                <button
-                    type="button"
-                    class="editor-save-btn"
-                    id="saveDraftBtn"
-                    disabled
-                >
-                    Зберегти чернетку
-                </button>
-
-                <button
-                    type="button"
-                    class="editor-publish-btn"
-                    id="publishTestBtn"
-                    disabled
-                >
-                    Опублікувати тест
-                </button>
-
+                <a href="tests.html" class="editor-cancel-btn">Скасувати</a>
+                <button type="button" class="editor-preview-btn" id="previewTestBtn">Попередній перегляд</button>
+                <button type="button" class="editor-save-btn" id="saveDraftBtn" disabled>Зберегти чернетку</button>
+                <button type="button" class="editor-publish-btn" id="publishTestBtn" disabled>Опублікувати тест</button>
             </div>
-
-
-            <!-- Підвал -->
             <footer class="dashboard-footer">
                 <span>NMT Testing System</span>
                 <span>Платформа для організації тестування</span>
             </footer>
-
         </main>
-
     </div>
-
-    <!-- Спільний JavaScript редактора -->
     <script type="module" src="../js/tests/test-editor.js"></script>
-
 </body>
 </html>

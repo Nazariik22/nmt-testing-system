@@ -1,27 +1,21 @@
 
-.sessions-page {
-    min-height: 100vh;
-    padding: 30px 20px 60px;
-    background: #f4f6fa;
+.page-container {
+    width: min(1100px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 30px 0 60px;
     color: #263445;
 }
 
-.sessions-header {
-    max-width: 1100px;
-    margin: 0 auto 30px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
+.page-heading {
+    margin-bottom: 25px;
 }
 
-.sessions-header h1 {
+.page-heading h1 {
     margin: 12px 0 6px;
     font-size: 28px;
 }
 
-.sessions-header p,
-.sessions-intro p,
+.page-heading p,
 .section-heading p {
     color: #748195;
     margin: 0;
@@ -35,6 +29,10 @@
     font-weight: 600;
 }
 
+.back-link:hover {
+    text-decoration: underline;
+}
+
 .header-user {
     display: flex;
     align-items: center;
@@ -43,32 +41,9 @@
     font-weight: 600;
 }
 
-.logout-button {
-    border: 1px solid #d9e0e9;
-    background: white;
-    border-radius: 8px;
-    padding: 9px 14px;
-    cursor: pointer;
-    color: #526174;
-}
-
-.sessions-container {
-    max-width: 1100px;
-    margin: 0 auto;
-}
-
-.sessions-intro {
-    margin-bottom: 22px;
-}
-
-.sessions-intro h2 {
-    margin: 0 0 7px;
-    font-size: 22px;
-}
-
 .form-section,
 .created-session-section {
-    background: white;
+    background: #fff;
     border: 1px solid #e5eaf1;
     border-radius: 13px;
     padding: 25px;
@@ -79,43 +54,49 @@
 .section-heading {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 14px;
     margin-bottom: 24px;
 }
 
-.section-heading h3,
 .section-heading h2 {
     margin: 0 0 5px;
-    font-size: 18px;
+    font-size: 19px;
 }
 
-.section-number {
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: #eaf1fa;
-    color: #315d91;
-    font-weight: 700;
+.form-card {
+    padding: 20px;
+    margin-bottom: 18px;
+    border: 1px solid #e5eaf1;
+    border-radius: 10px;
+    background: #fbfcfe;
 }
 
-.form-grid {
+.form-card h3 {
+    margin: 0 0 16px;
+    font-size: 16px;
+    color: #34465d;
+}
+
+.form-card > .muted-text {
+    margin: -7px 0 17px;
+}
+
+.form-row {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 18px;
 }
 
 .form-group {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    min-width: 0;
 }
 
-.form-group label,
-.access-code-panel label {
+.form-group label {
     font-size: 13px;
     font-weight: 650;
     color: #45546a;
@@ -145,16 +126,6 @@
     box-shadow: 0 0 0 3px rgba(84, 130, 184, 0.12);
 }
 
-.info-note {
-    margin-top: 20px;
-    padding: 13px 15px;
-    border-left: 3px solid #6c91bd;
-    background: #f3f7fc;
-    color: #586a80;
-    font-size: 13px;
-    line-height: 1.6;
-}
-
 .subject-slots {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -162,16 +133,18 @@
 }
 
 .subject-slot {
+    min-width: 0;
+    padding: 16px;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
-    padding: 16px;
-    background: #fbfcfe;
+    background: #fff;
 }
 
 .subject-slot-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     margin-bottom: 11px;
 }
 
@@ -192,30 +165,41 @@
 }
 
 .subject-slot .remove-test {
+    padding: 5px 8px;
     border: 0;
+    border-radius: 5px;
     background: transparent;
     color: #b34c4c;
     cursor: pointer;
     font-size: 12px;
 }
 
+.subject-slot .remove-test:hover {
+    background: #fff0f0;
+}
+
 .blocks-settings {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
-    margin-top: 20px;
+    margin-top: 16px;
 }
 
 .block-settings {
+    min-width: 0;
     padding: 17px;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
-    background: #fbfcfe;
+    background: #fff;
 }
 
 .block-settings h4 {
-    margin: 0 0 14px;
+    margin: 0 0 10px;
     font-size: 15px;
+}
+
+.block-settings .muted-text {
+    margin: 0 0 14px;
 }
 
 .block-settings .form-group {
@@ -236,9 +220,9 @@
     min-height: 39px;
 }
 
-.access-code-panel {
+.access-code-container {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: 20px;
     padding: 18px;
@@ -247,21 +231,25 @@
     border-radius: 10px;
 }
 
-.access-code {
-    margin-top: 8px;
+.access-code-display {
+    min-width: 0;
+}
+
+#access-code {
+    display: block;
+    overflow-wrap: anywhere;
     font-size: 25px;
     letter-spacing: 5px;
     font-weight: 750;
     color: #315d91;
-    overflow-wrap: anywhere;
 }
 
 .secondary-button,
-.primary-button,
-.cancel-button {
+.primary-button {
     min-height: 42px;
     padding: 10px 17px;
     border-radius: 8px;
+    font: inherit;
     font-size: 13px;
     font-weight: 650;
     cursor: pointer;
@@ -270,27 +258,27 @@
     justify-content: center;
     align-items: center;
     border: 1px solid transparent;
+    transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .secondary-button {
     color: #315d91;
-    background: white;
+    background: #fff;
     border-color: #d4deeb;
 }
 
+.secondary-button:hover {
+    background: #f3f7fc;
+    border-color: #b9cce2;
+}
+
 .primary-button {
-    color: white;
+    color: #fff;
     background: #315d91;
 }
 
 .primary-button:hover {
     background: #264d7b;
-}
-
-.cancel-button {
-    color: #586a80;
-    background: white;
-    border-color: #dce3ec;
 }
 
 button:disabled {
@@ -301,8 +289,7 @@ button:disabled {
 .form-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 12px;
-    margin: 25px 0 45px;
+    margin-top: 24px;
 }
 
 .form-message {
@@ -325,8 +312,7 @@ button:disabled {
     border: 1px solid #ccebd7;
 }
 
-.muted-text,
-.loading-message {
+.muted-text {
     color: #8290a2;
     font-size: 13px;
     line-height: 1.6;
@@ -343,24 +329,31 @@ button:disabled {
 }
 
 .session-card {
-    padding: 16px;
+    padding: 17px;
     border: 1px solid #e3e9f1;
     border-radius: 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 20px;
+    background: #fff;
+}
+
+.session-card > div:first-child {
+    min-width: 0;
 }
 
 .session-card h3 {
-    margin: 0 0 8px;
+    margin: 0 0 9px;
     font-size: 15px;
+    color: #34465d;
 }
 
 .session-card p {
     margin: 4px 0;
     color: #748195;
     font-size: 12px;
+    line-height: 1.5;
 }
 
 .session-card-code {
@@ -372,45 +365,406 @@ button:disabled {
 .session-card-status {
     display: inline-block;
     margin-top: 7px;
-    padding: 4px 8px;
+    padding: 4px 9px;
     border-radius: 20px;
     background: #edf3fa;
     color: #315d91;
     font-size: 11px;
 }
 
-@media (max-width: 700px) {
-    .sessions-page {
-        padding: 20px 12px 40px;
+.session-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+}
+
+.delete-session-button {
+    min-height: 38px;
+    padding: 9px 14px;
+    border: 1px solid #e2bcbc;
+    border-radius: 7px;
+    background: #fff;
+    color: #b34444;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.delete-session-button:hover {
+    background: #fff1f1;
+    border-color: #d99595;
+}
+
+.delete-session-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 800px) {
+    .form-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .sessions-header {
-        align-items: flex-start;
-        flex-direction: column;
+    .form-row .form-group:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 700px) {
+    .page-container {
+        width: calc(100% - 24px);
+        padding: 20px 0 40px;
+    }
+
+    .page-heading h1 {
+        font-size: 23px;
     }
 
     .form-section,
     .created-session-section {
-        padding: 18px;
+        padding: 17px;
     }
 
-    .form-grid,
+    .form-card {
+        padding: 15px;
+    }
+
+    .form-row,
     .subject-slots,
     .blocks-settings {
         grid-template-columns: 1fr;
     }
 
-    .access-code-panel,
+    .form-row .form-group:first-child {
+        grid-column: auto;
+    }
+
+    .access-code-container {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #access-code {
+        font-size: 22px;
+    }
+
     .session-card {
         align-items: stretch;
         flex-direction: column;
     }
 
+    .session-card-actions {
+        justify-content: flex-start;
+    }
+
+    .delete-session-button {
+        width: 100%;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+    }
+
+    .created-session-section > .section-heading {
+        flex-direction: column;
+    }
+
     .form-actions {
-        flex-direction: column-reverse;
+        flex-direction: column;
     }
 
     .form-actions > * {
+        width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .section-heading {
+        flex-direction: column;
+    }
+
+    .section-heading .secondary-button {
+        width: 100%;
+    }
+
+    .header-user {
+        gap: 8px;
+    }
+}
+/* Шапка сторінки */
+.dashboard-header {
+    width: 100%;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+}
+
+.header-container {
+    max-width: 1200px;
+    min-height: 68px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.header-brand {
+    display: flex;
+    align-items: center;
+}
+
+.logo-link {
+    color: var(--navy);
+    font-size: 21px;
+    font-weight: 700;
+    text-decoration: none;
+    letter-spacing: -0.5px;
+}
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* Основні кнопки */
+.primary-button,
+.secondary-button {
+    min-height: 40px;
+    padding: 9px 18px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.primary-button {
+    color: #ffffff;
+    background: var(--blue);
+    border: 1px solid var(--blue);
+}
+
+.primary-button:hover {
+    background: var(--navy-light);
+    border-color: var(--navy-light);
+}
+
+.secondary-button {
+    color: var(--navy);
+    background: #ffffff;
+    border: 1px solid var(--border);
+}
+
+.secondary-button:hover {
+    background: #f3f6fa;
+    border-color: #b9c8d9;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Заголовки та текст */
+.page-heading h1 {
+    margin: 12px 0 8px;
+    color: var(--navy);
+    font-size: 28px;
+    line-height: 1.25;
+    font-weight: 700;
+}
+
+.section-heading h2 {
+    margin: 0 0 6px;
+    color: var(--navy);
+    font-size: 20px;
+    line-height: 1.35;
+}
+
+.form-card h3 {
+    margin: 0 0 20px;
+    color: var(--navy);
+    font-size: 17px;
+    font-weight: 650;
+}
+
+.muted-text {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.back-link {
+    display: inline-block;
+    color: var(--blue);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+/* Поля форм */
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--navy);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    color: var(--navy);
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(40, 95, 158, 0.1);
+}
+
+/* Повідомлення */
+.form-message {
+    margin-top: 18px;
+    padding: 12px 15px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.form-message[hidden] {
+    display: none;
+}
+
+/* Картки тестувань */
+.session-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.session-card h3 {
+    margin: 0 0 10px;
+    color: var(--navy);
+    font-size: 17px;
+}
+
+.session-card p {
+    margin: 5px 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.session-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.delete-session-button {
+    min-height: 38px;
+    padding: 8px 14px;
+    color: #a12d35;
+    background: #ffffff;
+    border: 1px solid #e5bfc2;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.delete-session-button:hover {
+    background: #fff1f1;
+    border-color: #d99a9f;
+}
+
+.delete-session-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Адаптивність */
+@media (max-width: 700px) {
+    .header-container {
+        padding: 12px 16px;
+    }
+
+    .header-user {
+        gap: 10px;
+    }
+
+    .page-heading h1 {
+        font-size: 24px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .access-code-container {
+        flex-wrap: wrap;
+    }
+
+    .form-actions .primary-button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .header-container {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .header-user {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .page-heading h1 {
+        font-size: 22px;
+    }
+
+    .section-heading {
+        flex-direction: column;
+    }
+
+    .session-card-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .delete-session-button {
         width: 100%;
     }
 }
