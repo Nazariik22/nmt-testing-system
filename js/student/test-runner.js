@@ -111,16 +111,119 @@ function getFormulaFile(test) {
 
     return null;
 }
+function isEnglishTest(test) {
+    const subject = normalizeSubject(test?.subject || test?.title);
 
+    return subject.includes("англій") ||
+        subject.includes("english");
+}
+
+function isGroupedEnglishTest(test) {
+    return isEnglishTest(test) &&
+        Array.isArray(test.taskGroups) &&
+        test.taskGroups.length > 0;
+}
+
+function getTaskGroupQuestions(test, group) {
+    return (test.questions || [])
+        .filter(question => question.taskGroupId === group.id)
+        .sort((a, b) => Number(a.number) - Number(b.number));
+}
+
+function getTaskGroupOptions(group) {
+    return Array.isArray(group.sharedOptions) ? group.sharedOptions : [];
+}
+
+function getOptionText(option) {
+    return typeof option === "object"
+        ? option.text ?? option.label ?? ""
+        : option;
+}
+
+function getQuestionOptionCount(question) {
+    const test = currentTests.find(item =>
+        (item.questions || []).some(questionItem =>
+            getQuestionKey(item.id, questionItem) ===
+            getQuestionKey(item.id, question)
+        )
+    );
+
+    const group = test?.taskGroups?.find(item =>
+        item.id === question.taskGroupId
+    );
+
+    if (
+        question.type === "imageMatching" ||
+        question.type === "textMatching" ||
+        question.type === "phraseCloze"
+    ) {
+        return getTaskGroupOptions(group || {}).length;
+    }
+
+    return (question.options || []).length;
+}
+
+function renderEnglishOptions(question, key, options) {
+    const selected = answers[key];
+
+    return `
+        <div class="runner-options">
+            ${options.map((option, index) => {
+                const checked = Number(selected) === index;
+
+                return `
+                    <label class="runner-option ${checked ? "selected" : ""}">
+                        <input type="radio"
+                            name="${escapeHTML(key)}"
+                            value="${index}"
+                            data-answer-key="${escapeHTML(key)}"
+                            data-answer-mode="single"
+                            ${checked ? "checked" : ""}>
+                        <span class="runner-option-text">
+                            ${escapeHTML(getOptionText(option))}
+                        </span>
+                    </label>
+                `;
+            }).join("")}
+        </div>
+    `;
+}
+
+function renderEnglishSaveRow(question, test) {
+    const key = getQuestionKey(test.id, question);
+    const isSaved = savedKeys.has(key) && !dirtyKeys.has(key);
+    return `
+        <div class="runner-save-row">
+            <button class="runner-save-button"
+                type="button"
+                data-save-key="${escapeHTML(key)}">
+                ${isSaved ? "Збережено" : "Зберегти відповідь"}
+            </button>
+            <span class="runner-save-status ${isSaved ? "saved" : ""}"
+                data-save-status-key="${escapeHTML(key)}">
+                ${isSaved ? "Збережено" : "Ще не збережено"}
+            </span>
+        </div>
+    `;
+}
 function isQuestionComplete(question, value) {
     if (!question || value === undefined || value === null) return false;
 
-    if (question.type === "single" || question.type === "cloze") {
+    if (
+        question.type === "single" ||
+        question.type === "cloze" ||
+        question.type === "imageMatching" ||
+        question.type === "textMatching" ||
+        question.type === "phraseCloze" ||
+        question.type === "readingComprehension" ||
+        question.type === "multipleChoiceCloze"
+    ) {
         const index = Number(value);
+        const optionCount = getQuestionOptionCount(question);
 
         return Number.isInteger(index) &&
             index >= 0 &&
-            index < (question.options || []).length;
+            index < optionCount;
     }
 
     if (question.type === "short") {
@@ -473,7 +576,60 @@ function saveQuestion(key) {
 
     return savingPromise;
 }
+async function saveQuestionGroup(keys) {
+    if (!currentAttempt || currentAttempt.status !== "in_progress") {
+        throw new Error("Спробу не можна змінювати.");
+    }
 
+    if (!Array.isArray(keys) || !keys.length) {
+        throw new Error("Не знайдено завдань для збереження.");
+    }
+
+    const uniqueKeys = [...new Set(keys)];
+
+    for (const key of uniqueKeys) {
+        const question = findQuestion(key);
+
+        if (!question || !hasAnswer(question, answers[key])) {
+            throw new Error(
+                "Спочатку заповніть усі пропуски в тексті."
+            );
+        }
+    }
+
+    savingPromise = savingPromise.catch(() => {}).then(async () => {
+        const nextSavedAnswers = { ...savedAnswers };
+
+        uniqueKeys.forEach(key => {
+            nextSavedAnswers[key] = JSON.parse(
+                JSON.stringify(answers[key])
+            );
+        });
+
+        await updateDoc(doc(db, "testAttempts", currentAttempt.id), {
+            answers: nextSavedAnswers,
+            lastUpdatedAt: serverTimestamp()
+        });
+
+        savedAnswers = nextSavedAnswers;
+
+        uniqueKeys.forEach(key => {
+            if (answersAreEqual(answers[key], savedAnswers[key])) {
+                savedKeys.add(key);
+                dirtyKeys.delete(key);
+            }
+        });
+
+        updateQuestionNavigation();
+        updateQuestionSaveStatuses();
+        updateProgress();
+        updateSaveStatus("Відповіді збережено");
+
+        return true;
+    });
+
+    return savingPromise;
+}
 function updateSaveStatus(message) {
     const element = document.getElementById("runner-save-status");
 
@@ -710,7 +866,195 @@ function renderQuestion(question, test, index) {
         </article>
     `;
 }
+function renderEnglishQuestion(question, test, group, index) {
+    const key = getQuestionKey(test.id, question);
+    const type = question.type;
+    const isSaved = savedKeys.has(key) && !dirtyKeys.has(key);
+    let content = "";
 
+    if (type === "imageMatching") {
+        content = `
+            <div class="runner-question-images">
+                ${renderImages(question.images)}
+            </div>
+            ${renderEnglishOptions(question, key, getTaskGroupOptions(group))}
+        `;
+    } else if (type === "textMatching") {
+        content = `
+            <p class="runner-question-prompt">
+                ${escapeHTML(question.prompt || "")}
+            </p>
+            ${renderEnglishOptions(question, key, getTaskGroupOptions(group))}
+        `;
+    } else if (
+        type === "readingComprehension" ||
+        type === "multipleChoiceCloze"
+    ) {
+        content = renderChoiceOptions(question, key);
+    }
+
+    return `
+        <article class="runner-question-card"
+            id="runner-question-${index}"
+            data-question-key="${escapeHTML(key)}">
+            <div class="runner-question-header">
+                <span class="runner-question-number">${escapeHTML(question.number)}</span>
+                <h3 class="runner-question-title">
+                    Завдання ${escapeHTML(question.number)}
+                </h3>
+            </div>
+            ${type !== "textMatching" ? `
+                <p class="runner-question-prompt">
+                    ${escapeHTML(question.prompt || "")}
+                </p>
+            ` : ""}
+            ${content}
+            <div class="runner-save-row">
+                <button class="runner-save-button"
+                    type="button"
+                    data-save-key="${escapeHTML(key)}">
+                    ${isSaved ? "Збережено" : "Зберегти відповідь"}
+                </button>
+                <span class="runner-save-status ${isSaved ? "saved" : ""}"
+                    data-save-status-key="${escapeHTML(key)}">
+                    ${isSaved ? "Збережено" : "Ще не збережено"}
+                </span>
+            </div>
+        </article>
+    `;
+}
+
+function renderEnglishClozeGroup(test, group, questions, groupIndex) {
+    const questionsByNumber = new Map(
+        questions.map(question => [String(question.number), question])
+    );
+
+    const sharedOptions = getTaskGroupOptions(group);
+    const text = escapeHTML(group.sharedText || "");
+
+    const passage = text.replace(/\[(\d+)\](?:\s*_+)?/g, (match, number) => {
+        const question = questionsByNumber.get(String(number));
+
+        if (!question) return match;
+
+        const key = getQuestionKey(test.id, question);
+
+        const options = question.type === "phraseCloze"
+            ? sharedOptions
+            : question.options || [];
+
+        const selected = answers[key];
+
+        return `
+            <select class="runner-answer-input runner-english-gap"
+                aria-label="Відповідь на завдання ${number}"
+                data-answer-key="${escapeHTML(key)}"
+                data-answer-mode="single">
+                <option value="">${number}</option>
+                ${options.map((option, index) => `
+                    <option value="${index}"
+                        ${String(selected) === String(index) ? "selected" : ""}>
+                        ${escapeHTML(getOptionText(option))}
+                    </option>
+                `).join("")}
+            </select>
+        `;
+    });
+
+    const keys = questions.map(question =>
+        getQuestionKey(test.id, question)
+    );
+
+    const isSaved = keys.every(key =>
+        savedKeys.has(key) && !dirtyKeys.has(key)
+    );
+
+    return `
+        <section class="runner-task-group runner-english-cloze-group"
+            id="runner-task-group-${groupIndex}">
+
+            <div class="runner-task-group-header">
+                <h3>
+                    ${escapeHTML(group.title || `Завдання ${questions[0]?.number || ""}–${questions[questions.length - 1]?.number || ""}`)}
+                </h3>
+
+                ${group.description ? `
+                    <p>${escapeHTML(group.description)}</p>
+                ` : ""}
+            </div>
+
+            <div class="runner-english-passage">
+                ${passage}
+            </div>
+
+            <div class="english-cloze-save-row">
+                <button class="runner-save-button"
+                    type="button"
+                    data-save-group="${groupIndex}"
+                    data-save-group-keys="${escapeHTML(JSON.stringify(keys))}">
+                    ${isSaved ? "Збережено" : "Зберегти відповіді"}
+                </button>
+
+                <span class="runner-save-status ${isSaved ? "saved" : ""}"
+                    data-save-group-status="${groupIndex}">
+                    ${isSaved ? "Збережено" : "Ще не збережено"}
+                </span>
+            </div>
+
+        </section>
+    `;
+}
+
+function renderEnglishTaskGroup(test, group, groupIndex) {
+    const questions = getTaskGroupQuestions(test, group);
+
+    if (!questions.length) return "";
+
+    const firstType = questions[0].type;
+
+    if (
+        firstType === "phraseCloze" ||
+        firstType === "multipleChoiceCloze"
+    ) {
+        return renderEnglishClozeGroup(test, group, questions, groupIndex);
+    }
+
+    const sharedText = firstType === "readingComprehension"
+        ? `
+            <div class="runner-english-passage">
+                ${escapeHTML(group.sharedText || "")}
+            </div>
+        `
+        : "";
+
+    return `
+        <section class="runner-task-group" id="runner-task-group-${groupIndex}">
+            <div class="runner-task-group-header">
+                <h3>${escapeHTML(group.title || `Блок ${groupIndex + 1}`)}</h3>
+                ${group.description ? `<p>${escapeHTML(group.description)}</p>` : ""}
+            </div>
+            ${sharedText}
+            <div class="runner-questions">
+                ${questions.map((question, index) =>
+                    renderEnglishQuestion(question, test, group, `${groupIndex}-${index}`)
+                ).join("")}
+            </div>
+        </section>
+    `;
+}
+
+function renderEnglishTest(test) {
+    return `
+        <h3 class="runner-test-heading">
+            ${escapeHTML(test.subject || test.title)}
+        </h3>
+        <div class="runner-english-test">
+            ${test.taskGroups.map((group, index) =>
+                renderEnglishTaskGroup(test, group, index)
+            ).join("")}
+        </div>
+    `;
+}
 function renderSubjectTabs() {
     return currentTests.map((test, index) => {
         const count = (test.questions || []).filter(question => {
@@ -733,22 +1077,61 @@ function renderSubjectTabs() {
 }
 
 function renderQuestionNavigation(test) {
+    if (isGroupedEnglishTest(test)) {
+        return `
+            <aside class="runner-question-navigation" id="runner-question-nav">
+                <h3 class="runner-navigation-title">Блоки завдань</h3>
+                <div class="runner-navigation-grid">
+                    ${test.taskGroups.map((group, index) => {
+                        const questions = getTaskGroupQuestions(test, group);
+                        const savedCount = questions.filter(question => {
+                            const key = getQuestionKey(test.id, question);
+
+                            return savedKeys.has(key) && !dirtyKeys.has(key);
+                        }).length;
+
+                        const saved = questions.length > 0 &&
+                            savedCount === questions.length;
+
+                        return `
+                            <button type="button"
+                                class="runner-nav-number ${saved ? "saved" : ""}"
+                                data-nav-group-index="${index}">
+                                ${index + 1}
+                            </button>
+                        `;
+                    }).join("")}
+                </div>
+                <div class="runner-navigation-legend">
+                    <span class="runner-legend-item">
+                        <i class="runner-legend-color"></i>
+                        Не збережено
+                    </span>
+                    <span class="runner-legend-item">
+                        <i class="runner-legend-color saved"></i>
+                        Збережено
+                    </span>
+                </div>
+            </aside>
+        `;
+    }
+
     return `
         <aside class="runner-question-navigation" id="runner-question-nav">
             <h3 class="runner-navigation-title">Завдання</h3>
             <div class="runner-navigation-grid">
                 ${(test.questions || []).map((question, index) => {
-        const key = getQuestionKey(test.id, question);
-        const saved = savedKeys.has(key) && !dirtyKeys.has(key);
+                    const key = getQuestionKey(test.id, question);
+                    const saved = savedKeys.has(key) && !dirtyKeys.has(key);
 
-        return `
+                    return `
                         <button type="button"
                             class="runner-nav-number ${saved ? "saved" : ""}"
                             data-nav-index="${index}">
                             ${escapeHTML(question.number)}
                         </button>
                     `;
-    }).join("")}
+                }).join("")}
             </div>
             <div class="runner-navigation-legend">
                 <span class="runner-legend-item">
@@ -766,6 +1149,7 @@ function renderQuestionNavigation(test) {
 
 function renderCurrentSubject() {
     const test = currentTests[currentTestIndex];
+
     if (!test) return;
 
     const container = document.getElementById("runner-subject-content");
@@ -773,14 +1157,18 @@ function renderCurrentSubject() {
 
     if (!container || !navigation) return;
 
-    container.innerHTML = `
-        <h3 class="runner-test-heading">${escapeHTML(test.subject || test.title)}</h3>
-        <div class="runner-questions">
-            ${(test.questions || []).map((question, index) =>
-        renderQuestion(question, test, index)
-    ).join("")}
-        </div>
-    `;
+    if (isGroupedEnglishTest(test)) {
+        container.innerHTML = renderEnglishTest(test);
+    } else {
+        container.innerHTML = `
+            <h3 class="runner-test-heading">${escapeHTML(test.subject || test.title)}</h3>
+            <div class="runner-questions">
+                ${(test.questions || []).map((question, index) =>
+                    renderQuestion(question, test, index)
+                ).join("")}
+            </div>
+        `;
+    }
 
     navigation.outerHTML = renderQuestionNavigation(test);
 
@@ -823,6 +1211,7 @@ function attachSubjectTabs() {
 
 function attachQuestionNavigation() {
     const navigation = document.getElementById("runner-question-nav");
+
     if (!navigation) return;
 
     navigation.querySelectorAll("[data-nav-index]").forEach(button => {
@@ -844,6 +1233,26 @@ function attachQuestionNavigation() {
             button.classList.add("current");
         });
     });
+
+    navigation.querySelectorAll("[data-nav-group-index]").forEach(button => {
+        button.addEventListener("click", () => {
+            const index = Number(button.dataset.navGroupIndex);
+            const group = document.getElementById(`runner-task-group-${index}`);
+
+            if (!group) return;
+
+            group.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+            navigation.querySelectorAll(".runner-nav-number").forEach(item => {
+                item.classList.remove("current");
+            });
+
+            button.classList.add("current");
+        });
+    });
 }
 
 function updateQuestionNavigation() {
@@ -852,8 +1261,31 @@ function updateQuestionNavigation() {
 
     if (!test || !navigation) return;
 
+    if (isGroupedEnglishTest(test)) {
+        navigation.querySelectorAll("[data-nav-group-index]").forEach(button => {
+            const index = Number(button.dataset.navGroupIndex);
+            const group = test.taskGroups[index];
+
+            if (!group) return;
+
+            const questions = getTaskGroupQuestions(test, group);
+            const saved = questions.length > 0 && questions.every(question => {
+                const key = getQuestionKey(test.id, question);
+
+                return savedKeys.has(key) && !dirtyKeys.has(key);
+            });
+
+            button.classList.toggle("saved", saved);
+        });
+
+        return;
+    }
+
     navigation.querySelectorAll("[data-nav-index]").forEach(button => {
         const question = test.questions[Number(button.dataset.navIndex)];
+
+        if (!question) return;
+
         const key = getQuestionKey(test.id, question);
 
         button.classList.toggle(
@@ -877,6 +1309,36 @@ function updateQuestionSaveStatuses() {
         const saved = savedKeys.has(key) && !dirtyKeys.has(key);
 
         button.textContent = saved ? "Збережено" : "Зберегти відповідь";
+    });
+
+    document.querySelectorAll("[data-save-group]").forEach(button => {
+        let keys = [];
+
+        try {
+            keys = JSON.parse(button.dataset.saveGroupKeys || "[]");
+        } catch (error) {
+            console.error("Помилка читання ключів групи:", error);
+        }
+
+        const saved = keys.length > 0 && keys.every(key =>
+            savedKeys.has(key) && !dirtyKeys.has(key)
+        );
+
+        button.textContent = saved
+            ? "Збережено"
+            : "Зберегти відповіді";
+
+        const status = button
+            .closest(".runner-task-group")
+            ?.querySelector("[data-save-group-status]");
+
+        if (status) {
+            status.textContent = saved
+                ? "Збережено"
+                : "Ще не збережено";
+
+            status.classList.toggle("saved", saved);
+        }
     });
 }
 
@@ -924,7 +1386,9 @@ function attachAnswerListeners() {
                 placeholderElement.querySelectorAll(
                     `[data-answer-key="${CSS.escape(key)}"][data-answer-mode="single"]`
                 ).forEach(input => {
-                    input.closest(".runner-option")?.classList.toggle("selected", input.checked);
+                    if (input.type === "radio") {
+                        input.closest(".runner-option")?.classList.toggle("selected", input.checked);
+                    }
                 });
             }
 
@@ -1134,7 +1598,9 @@ function attachQuestionSaveButtons() {
             const question = findQuestion(key);
 
             if (!question || !hasAnswer(question, answers[key])) {
-                showRunnerNotice("Заповніть усі частини завдання перед збереженням.");
+                showRunnerNotice(
+                    "Заповніть усі частини завдання перед збереженням."
+                );
                 return;
             }
 
@@ -1145,7 +1611,53 @@ function attachQuestionSaveButtons() {
                 await saveQuestion(key);
             } catch (error) {
                 console.error(error);
-                showRunnerNotice(error.message || "Не вдалося зберегти відповідь.");
+                showRunnerNotice(
+                    error.message || "Не вдалося зберегти відповідь."
+                );
+            } finally {
+                button.disabled = false;
+                updateQuestionSaveStatuses();
+            }
+        });
+    });
+
+    document.querySelectorAll("[data-save-group]").forEach(button => {
+        button.addEventListener("click", async () => {
+            let keys = [];
+
+            try {
+                keys = JSON.parse(
+                    button.dataset.saveGroupKeys || "[]"
+                );
+            } catch (error) {
+                console.error(error);
+                showRunnerNotice("Не вдалося визначити завдання групи.");
+                return;
+            }
+
+            const incomplete = keys.some(key => {
+                const question = findQuestion(key);
+
+                return !question || !hasAnswer(question, answers[key]);
+            });
+
+            if (incomplete) {
+                showRunnerNotice(
+                    "Заповніть усі пропуски в тексті перед збереженням."
+                );
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Збереження...";
+
+            try {
+                await saveQuestionGroup(keys);
+            } catch (error) {
+                console.error(error);
+                showRunnerNotice(
+                    error.message || "Не вдалося зберегти відповіді."
+                );
             } finally {
                 button.disabled = false;
                 updateQuestionSaveStatuses();
