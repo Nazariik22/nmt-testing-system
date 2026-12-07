@@ -1,637 +1,361 @@
 
-import { getSubjectStructure } from "./../tests/test-structures.js";
+import { getSubjectStructure } from "../tests/test-structures.js";
 
-// =====================================================
-// ДОПОМІЖНІ ФУНКЦІЇ
-// =====================================================
+function cleanValue(value) {
+    if (value === undefined) return null;
+    if (value === null || typeof value !== "object") return value;
+    if (Array.isArray(value)) return value.map(item => cleanValue(item));
+    if (value instanceof Date) return value;
+    const result = {};
+    for (const [key, item] of Object.entries(value)) {
+        if (item !== undefined) result[key] = cleanValue(item);
+    }
+    return result;
+}
+
+function clone(value) {
+    return cleanValue(value);
+}
 
 function normalizeAnswer(value) {
     return String(value ?? "")
         .trim()
         .replace(/\s+/g, " ")
-        .replace(",", ".");
+        .replace(/,/g, ".");
 }
 
-function clone(value) {
-    return value === undefined
-        ? null
-        : JSON.parse(JSON.stringify(value));
-}
-
-function getOptionText(option) {
-    if (option && typeof option === "object") {
-        return option.text ?? option.label ?? "";
-    }
-
-    return option ?? "";
-}
-
-function isValidIndex(value, length) {
-    if (
-        value === undefined ||
-        value === null ||
-        value === ""
-    ) {
+function compareIndex(studentAnswer, correctAnswer) {
+    if (studentAnswer === null || studentAnswer === undefined || correctAnswer === null || correctAnswer === undefined) {
         return false;
     }
-
-    const index = Number(value);
-
-    return Number.isInteger(index) &&
-        index >= 0 &&
-        index < length;
+    return Number(studentAnswer) === Number(correctAnswer);
 }
 
-function compareIndex(answer, correctIndex) {
-    return (
-        answer !== undefined &&
-        answer !== null &&
-        answer !== "" &&
-        Number.isInteger(Number(answer)) &&
-        Number(answer) === Number(correctIndex)
-    );
+function getTaskGroup(question, answerKeyTaskGroups, studentTaskGroups) {
+    const groupId = question?.taskGroupId;
+    if (!groupId) return null;
+
+    const answerKeyGroup = (answerKeyTaskGroups || []).find(group => group.id === groupId);
+    const studentGroup = (studentTaskGroups || []).find(group => group.id === groupId);
+    const sourceGroup = studentGroup || answerKeyGroup;
+
+    if (!sourceGroup) return null;
+
+    return cleanValue({
+        id: groupId,
+        title: sourceGroup.title ?? answerKeyGroup?.title ?? "",
+        type: sourceGroup.type ?? question.type,
+        sharedText: sourceGroup.sharedText ?? answerKeyGroup?.sharedText ?? "",
+        sharedOptions: clone(sourceGroup.sharedOptions ?? answerKeyGroup?.sharedOptions ?? []),
+        interaction: sourceGroup.interaction ?? answerKeyGroup?.interaction ?? null
+    });
 }
 
-
-// =====================================================
-// ОЦІНЮВАННЯ ОДНОГО ЗАВДАННЯ
-// =====================================================
-
-function getQuestionScore(
-    question,
-    answer,
-    studentQuestion,
-    subject
-) {
-    if (!question) {
-        throw new Error(
-            "Не знайдено завдання для оцінювання."
-        );
-    }
-
+function getQuestionScore(question, answer, studentQuestion, subject) {
     const structure = getSubjectStructure(subject);
 
     switch (question.type) {
-
-        // -------------------------------------------------
-        // ОДНА ПРАВИЛЬНА ВІДПОВІДЬ
-        // -------------------------------------------------
-
         case "single":
         case "cloze": {
-            const maxScore = 1;
-
-            const score = compareIndex(
-                answer,
-                question.correctIndex
-            ) ? 1 : 0;
-
-            return { score, maxScore };
+            return {
+                score: compareIndex(answer, question.correctIndex) ? 1 : 0,
+                maxScore: 1
+            };
         }
-
-
-        // -------------------------------------------------
-        // ВСТАНОВЛЕННЯ ВІДПОВІДНОСТІ
-        // -------------------------------------------------
 
         case "matching": {
             const correctMap = question.correctMap || [];
-
-            const maxScore = Math.min(
+            const maxPairs = Math.min(
                 correctMap.length,
                 structure?.matchingPairs ?? correctMap.length
             );
 
             let score = 0;
 
-            for (let i = 0; i < maxScore; i++) {
-                if (
-                    correctMap[i] !== null &&
-                    correctMap[i] !== undefined &&
-                    answer &&
-                    answer[i] !== undefined &&
-                    answer[i] !== null &&
-                    answer[i] !== "" &&
-                    Number(answer[i]) === Number(correctMap[i])
-                ) {
+            for (let i = 0; i < maxPairs; i++) {
+                if (compareIndex(answer?.[i], correctMap[i])) {
                     score++;
                 }
             }
-
-            return { score, maxScore };
-        }
-
-
-        // -------------------------------------------------
-        // ПОСЛІДОВНІСТЬ
-        // -------------------------------------------------
-
-        case "sequence": {
-            const originalIds =
-                question.sequenceItemIds || [];
-
-            const displayedIds =
-                studentQuestion?.sequenceItemIds || [];
-
-            const maxScore =
-                question.items?.length || 0;
-
-            if (
-                originalIds.length !== maxScore ||
-                displayedIds.length !== maxScore
-            ) {
-                throw new Error(
-                    "Не вдалося перевірити послідовність: відсутні ідентифікатори елементів."
-                );
-            }
-
-            let score = 0;
-
-            displayedIds.forEach((itemId, index) => {
-                const correctPosition =
-                    originalIds.indexOf(itemId) + 1;
-
-                if (
-                    correctPosition > 0 &&
-                    answer?.[index] !== undefined &&
-                    answer?.[index] !== null &&
-                    answer?.[index] !== "" &&
-                    Number(answer[index]) === correctPosition
-                ) {
-                    score++;
-                }
-            });
-
-            return { score, maxScore };
-        }
-
-
-        // -------------------------------------------------
-        // БІОЛОГІЧНІ ГРУПИ
-        // -------------------------------------------------
-
-        case "biologyGroups": {
-            const groups = question.groups || [];
-
-            const maxScore = groups.length;
-
-            let score = 0;
-
-            groups.forEach((group, index) => {
-                if (
-                    answer &&
-                    answer[index] !== undefined &&
-                    answer[index] !== null &&
-                    answer[index] !== "" &&
-                    Number(answer[index]) ===
-                    Number(group.correctIndex)
-                ) {
-                    score++;
-                }
-            });
-
-            return { score, maxScore };
-        }
-
-
-        // -------------------------------------------------
-        // ВИБІР ТРЬОХ ВІДПОВІДЕЙ
-        // -------------------------------------------------
-
-        case "select3":
-        case "multiple": {
-            const correct = [
-                ...new Set(
-                    (question.correctIndices || []).map(Number)
-                )
-            ];
-
-            const selected = Array.isArray(answer)
-                ? [...new Set(
-                    answer
-                        .filter(value =>
-                            value !== null &&
-                            value !== undefined &&
-                            value !== ""
-                        )
-                        .map(Number)
-                )]
-                : [];
-
-            const score = selected.filter(
-                value => correct.includes(value)
-            ).length;
 
             return {
-                score: Math.min(score, correct.length),
-                maxScore: correct.length
+                score,
+                maxScore: maxPairs
             };
         }
 
+        case "sequence": {
+            const originalIds = question.sequenceItemIds || [];
+            const displayedIds = studentQuestion?.sequenceItemIds || [];
 
-        // -------------------------------------------------
-        // КОРОТКА ВІДПОВІДЬ
-        // -------------------------------------------------
+            if (
+                originalIds.length === 0 ||
+                displayedIds.length === 0 ||
+                originalIds.length !== displayedIds.length
+            ) {
+                return {
+                    score: 0,
+                    maxScore: originalIds.length
+                };
+            }
 
-        case "short": {
-            const studentAnswer = normalizeAnswer(answer);
-            const correctAnswer = normalizeAnswer(
-                question.correctAnswer
-            );
+            let score = 0;
 
-            const isCorrect =
-                studentAnswer !== "" &&
-                correctAnswer !== "" &&
-                studentAnswer === correctAnswer;
+            for (let i = 0; i < displayedIds.length; i++) {
+                const correctPosition = originalIds.indexOf(displayedIds[i]);
 
-            const maxScore =
-                structure?.shortMaxScore || 1;
+                if (
+                    correctPosition !== -1 &&
+                    compareIndex(answer?.[i], correctPosition)
+                ) {
+                    score++;
+                }
+            }
 
             return {
-                score: isCorrect ? maxScore : 0,
+                score,
+                maxScore: originalIds.length
+            };
+        }
+
+        case "biologyGroups": {
+            const groups = question.groups || [];
+            let score = 0;
+
+            for (let i = 0; i < groups.length; i++) {
+                if (compareIndex(answer?.[i], groups[i].correctIndex)) {
+                    score++;
+                }
+            }
+
+            return {
+                score,
+                maxScore: groups.length
+            };
+        }
+
+        case "select3":
+        case "multiple": {
+            const correctIndices = question.correctIndices || [];
+            const selectedIndices = Array.isArray(answer) ? answer : [];
+            const correctSet = new Set(correctIndices.map(Number));
+            const selectedSet = new Set(selectedIndices.map(Number));
+
+            let score = 0;
+
+            for (const selected of selectedSet) {
+                if (correctSet.has(selected)) {
+                    score++;
+                }
+            }
+
+            return {
+                score,
+                maxScore: correctSet.size
+            };
+        }
+
+        case "short": {
+            const correctAnswer = normalizeAnswer(question.correctAnswer);
+            const studentAnswer = normalizeAnswer(answer);
+            const maxScore = structure?.shortMaxScore ?? 1;
+
+            return {
+                score: studentAnswer !== "" && studentAnswer === correctAnswer ? maxScore : 0,
                 maxScore
             };
         }
 
-
-        // =================================================
-        // АНГЛІЙСЬКА МОВА
-        // =================================================
-
-        // -------------------------------------------------
-        // ЗАВДАННЯ ЗІ ЗОБРАЖЕННЯМИ
-        // -------------------------------------------------
-
-        case "imageMatching": {
-            const maxScore = 1;
-
-            const score = compareIndex(
-                answer,
-                question.correctOptionIndex
-            ) ? 1 : 0;
-
-            return { score, maxScore };
-        }
-
-
-        // -------------------------------------------------
-        // ВСТАНОВЛЕННЯ ВІДПОВІДНОСТІ З ТЕКСТОМ
-        // -------------------------------------------------
-
-        case "textMatching": {
-            const maxScore = 1;
-
-            const score = compareIndex(
-                answer,
-                question.correctOptionIndex
-            ) ? 1 : 0;
-
-            return { score, maxScore };
-        }
-
-
-        // -------------------------------------------------
-        // ВСТАВЛЕННЯ ФРАЗ У ТЕКСТ
-        // -------------------------------------------------
-
+        case "imageMatching":
+        case "textMatching":
         case "phraseCloze": {
-            const maxScore = 1;
-
-            const score = compareIndex(
-                answer,
-                question.correctOptionIndex
-            ) ? 1 : 0;
-
-            return { score, maxScore };
+            return {
+                score: compareIndex(answer, question.correctOptionIndex) ? 1 : 0,
+                maxScore: 1
+            };
         }
 
-
-        // -------------------------------------------------
-        // РОЗУМІННЯ ПРОЧИТАНОГО ТЕКСТУ
-        // -------------------------------------------------
-
-        case "readingComprehension": {
-            const maxScore = 1;
-
-            const score = compareIndex(
-                answer,
-                question.correctIndex
-            ) ? 1 : 0;
-
-            return { score, maxScore };
-        }
-
-
-        // -------------------------------------------------
-        // ВИБІР СЛІВ У ТЕКСТІ
-        // -------------------------------------------------
-
+        case "readingComprehension":
         case "multipleChoiceCloze": {
-            const maxScore = 1;
-
-            const score = compareIndex(
-                answer,
-                question.correctIndex
-            ) ? 1 : 0;
-
-            return { score, maxScore };
+            return {
+                score: compareIndex(answer, question.correctIndex) ? 1 : 0,
+                maxScore: 1
+            };
         }
-
-
-        // -------------------------------------------------
-        // НЕВІДОМИЙ ТИП
-        // -------------------------------------------------
 
         default:
-            throw new Error(
-                `Невідомий тип завдання: ${question.type}`
-            );
+            throw new Error(`Невідомий тип завдання: ${question.type}`);
     }
 }
-
-
-// =====================================================
-// ДЕТАЛІ ВІДПОВІДІ ДЛЯ РЕЗУЛЬТАТІВ
-// =====================================================
 
 function createQuestionDetails(
     question,
     studentQuestion,
-    answer
+    answer,
+    answerKeyTaskGroups = [],
+    studentTaskGroups = []
 ) {
-    const type = question.type;
-
     const details = {
-        prompt: question.prompt || "",
-        images: clone(question.images || []),
-        type,
+        prompt: question.prompt ?? "",
+        images: clone(studentQuestion?.images ?? question.images ?? []),
+        type: question.type,
         studentAnswer: clone(answer)
     };
 
+    const taskGroup = getTaskGroup(
+        question,
+        answerKeyTaskGroups,
+        studentTaskGroups
+    );
 
-    // -------------------------------------------------
-    // SINGLE / CLOZE
-    // -------------------------------------------------
-
-    if (
-        type === "single" ||
-        type === "cloze"
-    ) {
-        details.options = (
-            question.options || []
-        ).map(getOptionText);
-
-        details.correctIndex = question.correctIndex;
-
-        details.selectedIndex =
-            answer === undefined ||
-            answer === null ||
-            answer === ""
-                ? null
-                : Number(answer);
+    if (taskGroup) {
+        details.taskGroup = taskGroup;
     }
 
+    switch (question.type) {
+        case "single":
+        case "cloze": {
+            details.options = clone(
+                question.options ?? studentQuestion?.options ?? []
+            );
+            details.correctIndex = question.correctIndex ?? null;
+            details.selectedIndex = answer ?? null;
+            break;
+        }
 
-    // -------------------------------------------------
-    // MATCHING
-    // -------------------------------------------------
+        case "matching": {
+            const leftItems = question.leftItems || [];
+            const rightItems = question.rightItems || [];
+            const correctMap = question.correctMap || [];
+            const studentMap = answer || {};
 
-    if (type === "matching") {
-        const leftItems = question.leftItems || [];
-        const rightItems = question.rightItems || [];
-        const correctMap = question.correctMap || [];
-        const studentMap = answer || {};
+            details.leftItems = clone(leftItems);
+            details.rightItems = clone(rightItems);
 
-        details.leftItems =
-            leftItems.map(getOptionText);
+            details.pairs = leftItems.map((leftText, index) => {
+                const correctIndex = correctMap[index];
+                const studentIndex = studentMap[index];
 
-        details.rightItems =
-            rightItems.map(getOptionText);
+                return {
+                    leftIndex: index,
+                    leftText: leftText ?? "",
+                    correctIndex: correctIndex ?? null,
+                    correctText: rightItems[correctIndex] ?? "",
+                    studentIndex: studentIndex ?? null,
+                    studentText: rightItems[studentIndex] ?? ""
+                };
+            });
 
-        details.pairs = leftItems.map((item, index) => ({
-            leftIndex: index,
-            leftText: getOptionText(item),
+            break;
+        }
 
-            correctIndex:
-                correctMap[index] ?? null,
+        case "sequence": {
+            const items = studentQuestion?.items ?? question.items ?? [];
+            const displayedIds = studentQuestion?.sequenceItemIds || [];
+            const originalIds = question.sequenceItemIds || [];
 
-            correctText:
-                correctMap[index] !== null &&
-                correctMap[index] !== undefined
-                    ? getOptionText(
-                        rightItems[Number(correctMap[index])]
-                    )
-                    : "",
+            details.items = items.map((item, index) => {
+                const itemId = displayedIds[index];
+                const originalPosition = originalIds.indexOf(itemId);
 
-            studentIndex:
-                studentMap[index] !== undefined &&
-                studentMap[index] !== null
-                    ? Number(studentMap[index])
-                    : null,
+                return {
+                    text: item ?? "",
+                    studentPosition: answer?.[index] === undefined
+                        ? null
+                        : Number(answer[index]) + 1,
+                    correctPosition: originalPosition === -1
+                        ? null
+                        : originalPosition + 1
+                };
+            });
 
-            studentText:
-                studentMap[index] !== undefined &&
-                studentMap[index] !== null
-                    ? getOptionText(
-                        rightItems[Number(studentMap[index])]
-                    )
-                    : ""
-        }));
+            break;
+        }
+
+        case "biologyGroups": {
+            const groups = question.groups || [];
+
+            details.groups = groups.map((group, index) => ({
+                options: clone(group.options || []),
+                correctIndex: group.correctIndex ?? null,
+                studentIndex: answer?.[index] ?? null
+            }));
+
+            break;
+        }
+
+        case "select3":
+        case "multiple": {
+            details.options = clone(
+                question.options ?? studentQuestion?.options ?? []
+            );
+            details.correctIndices = clone(question.correctIndices || []);
+            details.selectedIndices = clone(Array.isArray(answer) ? answer : []);
+            break;
+        }
+
+        case "short": {
+            details.correctAnswer = question.correctAnswer ?? "";
+            details.studentAnswer = answer ?? "";
+            break;
+        }
+
+        case "imageMatching":
+        case "textMatching":
+        case "phraseCloze": {
+            details.options = clone(
+                question.options ?? studentQuestion?.options ?? []
+            );
+            details.correctOptionIndex = question.correctOptionIndex ?? null;
+            details.selectedOptionIndex = answer ?? null;
+            break;
+        }
+
+        case "readingComprehension":
+        case "multipleChoiceCloze": {
+            details.options = clone(
+                question.options ?? studentQuestion?.options ?? []
+            );
+            details.correctIndex = question.correctIndex ?? null;
+            details.selectedIndex = answer ?? null;
+            break;
+        }
     }
 
-
-    // -------------------------------------------------
-    // SEQUENCE
-    // -------------------------------------------------
-
-    if (type === "sequence") {
-        const items =
-            studentQuestion?.items ||
-            question.items ||
-            [];
-
-        const displayedIds =
-            studentQuestion?.sequenceItemIds || [];
-
-        const originalIds =
-            question.sequenceItemIds || [];
-
-        details.items = items.map((item, index) => {
-            const itemId = displayedIds[index];
-
-            return {
-                text: getOptionText(item),
-
-                studentPosition:
-                    answer?.[index] !== undefined &&
-                    answer?.[index] !== null
-                        ? Number(answer[index])
-                        : null,
-
-                correctPosition:
-                    itemId !== undefined
-                        ? originalIds.indexOf(itemId) + 1
-                        : null
-            };
-        });
-    }
-
-
-    // -------------------------------------------------
-    // BIOLOGY GROUPS
-    // -------------------------------------------------
-
-    if (type === "biologyGroups") {
-        details.groups = (
-            question.groups || []
-        ).map((group, index) => ({
-            options: (
-                group.options || []
-            ).map(getOptionText),
-
-            correctIndex: group.correctIndex,
-
-            studentIndex:
-                answer?.[index] !== undefined &&
-                answer?.[index] !== null
-                    ? Number(answer[index])
-                    : null
-        }));
-    }
-
-
-    // -------------------------------------------------
-    // SELECT3 / MULTIPLE
-    // -------------------------------------------------
-
-    if (
-        type === "select3" ||
-        type === "multiple"
-    ) {
-        details.options = (
-            question.options || []
-        ).map(getOptionText);
-
-        details.correctIndices =
-            clone(question.correctIndices || []);
-
-        details.selectedIndices =
-            Array.isArray(answer)
-                ? clone(answer)
-                : [];
-    }
-
-
-    // -------------------------------------------------
-    // SHORT
-    // -------------------------------------------------
-
-    if (type === "short") {
-        details.correctAnswer =
-            question.correctAnswer ?? "";
-
-        details.studentAnswer =
-            answer ?? "";
-    }
-
-
-    // =================================================
-    // АНГЛІЙСЬКА МОВА
-    // =================================================
-
-    if (
-        type === "imageMatching" ||
-        type === "textMatching" ||
-        type === "phraseCloze"
-    ) {
-        details.options = (
-            question.options ||
-            studentQuestion?.options ||
-            []
-        ).map(getOptionText);
-
-        details.correctOptionIndex =
-            question.correctOptionIndex ?? null;
-
-        details.selectedOptionIndex =
-            answer === undefined ||
-            answer === null ||
-            answer === ""
-                ? null
-                : Number(answer);
-    }
-
-
-    if (
-        type === "readingComprehension" ||
-        type === "multipleChoiceCloze"
-    ) {
-        details.options = (
-            question.options ||
-            studentQuestion?.options ||
-            []
-        ).map(getOptionText);
-
-        details.correctIndex =
-            question.correctIndex ?? null;
-
-        details.selectedIndex =
-            answer === undefined ||
-            answer === null ||
-            answer === ""
-                ? null
-                : Number(answer);
-    }
-
-    return details;
+    return cleanValue(details);
 }
-
-
-// =====================================================
-// ОСНОВНА ФУНКЦІЯ ОЦІНЮВАННЯ ТЕСТУ
-// =====================================================
 
 export function calculateTestScore({
     answerKeyQuestions,
     studentQuestions,
     answers,
     testId,
-    subject
+    subject,
+    answerKeyTaskGroups = [],
+    studentTaskGroups = []
 }) {
-    if (
-        !Array.isArray(answerKeyQuestions) ||
-        !Array.isArray(studentQuestions)
-    ) {
-        throw new Error(
-            "Не знайдено завдань для перевірки."
-        );
+    if (!Array.isArray(answerKeyQuestions)) {
+        throw new Error("Некоректний ключ відповідей: відсутній масив питань.");
+    }
+
+    if (!Array.isArray(studentQuestions)) {
+        throw new Error("Некоректна копія тесту учня: відсутній масив питань.");
     }
 
     let correctPoints = 0;
     let maxPoints = 0;
-
     const questionResults = [];
 
     for (const question of answerKeyQuestions) {
-        const key = `${testId}_${question.number}`;
-
-        const answer = answers?.[key];
+        const answerKey = `${testId}_${question.number}`;
+        const answer = answers?.[answerKey];
 
         const studentQuestion = studentQuestions.find(
-            item =>
-                Number(item.number) ===
-                Number(question.number)
+            item => Number(item.number) === Number(question.number)
         );
 
         if (!studentQuestion) {
-            console.warn(
-                "Не знайдено відповідне завдання у копії тесту:",
-                {
-                    testId,
-                    questionNumber: question.number,
-                    type: question.type
-                }
-            );
+            console.warn(`Не знайдено копію питання №${question.number}`);
         }
 
         const result = getQuestionScore(
@@ -644,24 +368,26 @@ export function calculateTestScore({
         correctPoints += result.score;
         maxPoints += result.maxScore;
 
-        questionResults.push({
-            questionNumber: question.number,
-            type: question.type,
+        const details = createQuestionDetails(
+            question,
+            studentQuestion,
+            answer,
+            answerKeyTaskGroups,
+            studentTaskGroups
+        );
 
+        questionResults.push({
+            questionNumber: question.number ?? null,
+            type: question.type ?? "",
             score: result.score,
             maxScore: result.maxScore,
-
-            details: createQuestionDetails(
-                question,
-                studentQuestion,
-                answer
-            )
+            details
         });
     }
 
-    return {
+    return cleanValue({
         correctPoints,
         maxPoints,
         questionResults
-    };
+    });
 }
