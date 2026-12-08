@@ -59,7 +59,28 @@ function escapeHTML(value) {
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
 }
+function formatText(value) {
+    return escapeHTML(value ?? "").replace(
+        /\*\*([\s\S]+?)\*\*/g,
+        "<strong>$1</strong>"
+    );
+}
+function moveRunnerTimerToNavigation() {
+    const timer = document.querySelector(".runner-timer");
+    const navigation = document.querySelector(".runner-question-navigation");
 
+    if (!timer || !navigation || timer.parentElement === navigation) {
+        return;
+    }
+
+    const navigationTitle = navigation.querySelector(".runner-navigation-title");
+
+    if (navigationTitle) {
+        navigation.insertBefore(timer, navigationTitle);
+    } else {
+        navigation.prepend(timer);
+    }
+}
 async function typesetMath(container = document.getElementById("runner-subject-content")) {
     if (!container || !window.MathJax) return;
 
@@ -169,22 +190,22 @@ function renderEnglishOptions(question, key, options) {
     return `
         <div class="runner-options">
             ${options.map((option, index) => {
-                const checked = Number(selected) === index;
+        const checked = Number(selected) === index;
 
-                return `
+        return `
                     <label class="runner-option ${checked ? "selected" : ""}">
                         <input type="radio"
-                            name="${escapeHTML(key)}"
+                            name="${formatText(key)}"
                             value="${index}"
-                            data-answer-key="${escapeHTML(key)}"
+                            data-answer-key="${formatText(key)}"
                             data-answer-mode="single"
                             ${checked ? "checked" : ""}>
                         <span class="runner-option-text">
-                            ${escapeHTML(getOptionText(option))}
+                            ${formatText(getOptionText(option))}
                         </span>
                     </label>
                 `;
-            }).join("")}
+    }).join("")}
         </div>
     `;
 }
@@ -196,11 +217,11 @@ function renderEnglishSaveRow(question, test) {
         <div class="runner-save-row">
             <button class="runner-save-button"
                 type="button"
-                data-save-key="${escapeHTML(key)}">
+                data-save-key="${formatText(key)}">
                 ${isSaved ? "Збережено" : "Зберегти відповідь"}
             </button>
             <span class="runner-save-status ${isSaved ? "saved" : ""}"
-                data-save-status-key="${escapeHTML(key)}">
+                data-save-status-key="${formatText(key)}">
                 ${isSaved ? "Збережено" : "Ще не збережено"}
             </span>
         </div>
@@ -597,7 +618,7 @@ async function saveQuestionGroup(keys) {
         }
     }
 
-    savingPromise = savingPromise.catch(() => {}).then(async () => {
+    savingPromise = savingPromise.catch(() => { }).then(async () => {
         const nextSavedAnswers = { ...savedAnswers };
 
         uniqueKeys.forEach(key => {
@@ -664,7 +685,7 @@ function renderImages(images) {
             return "";
         }
 
-        return `<img class="runner-image" src="${escapeHTML(url)}" alt="Зображення до завдання" loading="lazy">`;
+        return `<img class="runner-image" src="${formatText(url)}" alt="Зображення до завдання" loading="lazy">`;
     }).join("");
 }
 
@@ -686,12 +707,12 @@ function renderChoiceOptions(question, key, mode = "single") {
         return `
                     <label class="runner-option ${checked ? "selected" : ""}">
                         <input type="${mode === "multiple" ? "checkbox" : "radio"}"
-                            name="${escapeHTML(key)}"
+                            name="${formatText(key)}"
                             value="${index}"
-                            data-answer-key="${escapeHTML(key)}"
+                            data-answer-key="${formatText(key)}"
                             data-answer-mode="${mode}"
                             ${checked ? "checked" : ""}>
-                        <span class="runner-option-text">${escapeHTML(value)}</span>
+                        <span class="runner-option-text">${formatText(value)}</span>
                     </label>
                 `;
     }).join("")}
@@ -705,7 +726,7 @@ function renderMatching(question, key) {
     const selected = answers[key] || {};
 
     return `
-        <div class="runner-matching-layout" data-matching-key="${escapeHTML(key)}">
+        <div class="runner-matching-layout" data-matching-key="${formatText(key)}">
             <div class="runner-matching">
                 <div class="runner-matching-column">
                     <h4>Поняття</h4>
@@ -720,7 +741,7 @@ function renderMatching(question, key) {
                                 class="runner-match-item ${connected ? "paired" : ""}"
                                 data-match-left="${index}">
                                 <span>${index + 1}.</span>
-                                <span>${escapeHTML(label)}</span>
+                                <span>${formatText(label)}</span>
                                 ${connected ? `<span class="runner-match-pair-label">${String.fromCharCode(65 + Number(selected[index]))}</span>` : ""}
                             </button>
                         `;
@@ -741,7 +762,7 @@ function renderMatching(question, key) {
                                 class="runner-match-item ${connected ? "paired" : ""}"
                                 data-match-right="${index}">
                                 <span>${String.fromCharCode(65 + index)}.</span>
-                                <span>${escapeHTML(label)}</span>
+                                <span>${formatText(label)}</span>
                                 ${connected ? `<span class="runner-match-pair-label">Обрано</span>` : ""}
                             </button>
                         `;
@@ -756,10 +777,9 @@ function renderMatching(question, key) {
         </div>
     `;
 }
-
 function renderQuestion(question, test, index) {
     const key = getQuestionKey(test.id, question);
-    const prompt = escapeHTML(question.prompt || `Завдання ${question.number}`);
+    const prompt = formatText(question.prompt || `Завдання ${question.number}`);
     const type = question.type;
     let content = "";
 
@@ -771,9 +791,9 @@ function renderQuestion(question, test, index) {
         content = `
             <input class="runner-answer-input"
                 type="text"
-                data-answer-key="${escapeHTML(key)}"
+                data-answer-key="${formatText(key)}"
                 data-answer-mode="text"
-                value="${escapeHTML(answers[key] || "")}"
+                value="${formatText(answers[key] || "")}"
                 placeholder="Введіть відповідь"
                 autocomplete="off">
         `;
@@ -792,9 +812,9 @@ function renderQuestion(question, test, index) {
 
             return `
                         <div class="runner-sequence-item">
-                            <span>${escapeHTML(label)}</span>
+                            <span>${formatText(label)}</span>
                             <select class="runner-answer-input"
-                                data-answer-key="${escapeHTML(key)}"
+                                data-answer-key="${formatText(key)}"
                                 data-answer-mode="sequence"
                                 data-sequence-index="${itemIndex}">
                                 <option value="">№</option>
@@ -820,14 +840,14 @@ function renderQuestion(question, test, index) {
                     <div class="runner-biology-group">
                         <h4>Група ${groupIndex + 1}</h4>
                         <select class="runner-answer-input"
-                            data-answer-key="${escapeHTML(key)}"
+                            data-answer-key="${formatText(key)}"
                             data-answer-mode="biology"
                             data-group-index="${groupIndex}">
                             <option value="">Оберіть варіант</option>
                             ${(group.options || []).map((option, optionIndex) => `
                                 <option value="${optionIndex}"
                                     ${String(selected[groupIndex]) === String(optionIndex) ? "selected" : ""}>
-                                    ${escapeHTML(option)}
+                                    ${formatText(option)}
                                 </option>
                             `).join("")}
                         </select>
@@ -844,10 +864,10 @@ function renderQuestion(question, test, index) {
     return `
         <article class="runner-question-card"
             id="runner-question-${index}"
-            data-question-key="${escapeHTML(key)}">
+            data-question-key="${formatText(key)}">
             <div class="runner-question-header">
-                <span class="runner-question-number">${escapeHTML(question.number)}</span>
-                <h3 class="runner-question-title">Завдання ${escapeHTML(question.number)}</h3>
+                <span class="runner-question-number">${formatText(question.number)}</span>
+                <h3 class="runner-question-title">Завдання ${formatText(question.number)}</h3>
             </div>
             <p class="runner-question-prompt">${prompt}</p>
             <div class="runner-question-images">${renderImages(question.images)}</div>
@@ -855,11 +875,11 @@ function renderQuestion(question, test, index) {
             <div class="runner-save-row">
                 <button class="runner-save-button"
                     type="button"
-                    data-save-key="${escapeHTML(key)}">
+                    data-save-key="${formatText(key)}">
                     ${isSaved ? "Збережено" : "Зберегти відповідь"}
                 </button>
                 <span class="runner-save-status ${isSaved ? "saved" : ""}"
-                    data-save-status-key="${escapeHTML(key)}">
+                    data-save-status-key="${formatText(key)}">
                     ${isSaved ? "Збережено" : "Ще не збережено"}
                 </span>
             </div>
@@ -882,7 +902,7 @@ function renderEnglishQuestion(question, test, group, index) {
     } else if (type === "textMatching") {
         content = `
             <p class="runner-question-prompt">
-                ${escapeHTML(question.prompt || "")}
+                ${formatText(question.prompt || "")}
             </p>
             ${renderEnglishOptions(question, key, getTaskGroupOptions(group))}
         `;
@@ -896,27 +916,27 @@ function renderEnglishQuestion(question, test, group, index) {
     return `
         <article class="runner-question-card"
             id="runner-question-${index}"
-            data-question-key="${escapeHTML(key)}">
+            data-question-key="${formatText(key)}">
             <div class="runner-question-header">
-                <span class="runner-question-number">${escapeHTML(question.number)}</span>
+                <span class="runner-question-number">${formatText(question.number)}</span>
                 <h3 class="runner-question-title">
-                    Завдання ${escapeHTML(question.number)}
+                    Завдання ${formatText(question.number)}
                 </h3>
             </div>
             ${type !== "textMatching" ? `
                 <p class="runner-question-prompt">
-                    ${escapeHTML(question.prompt || "")}
+                    ${formatText(question.prompt || "")}
                 </p>
             ` : ""}
             ${content}
             <div class="runner-save-row">
                 <button class="runner-save-button"
                     type="button"
-                    data-save-key="${escapeHTML(key)}">
+                    data-save-key="${formatText(key)}">
                     ${isSaved ? "Збережено" : "Зберегти відповідь"}
                 </button>
                 <span class="runner-save-status ${isSaved ? "saved" : ""}"
-                    data-save-status-key="${escapeHTML(key)}">
+                    data-save-status-key="${formatText(key)}">
                     ${isSaved ? "Збережено" : "Ще не збережено"}
                 </span>
             </div>
@@ -930,7 +950,7 @@ function renderEnglishClozeGroup(test, group, questions, groupIndex) {
     );
 
     const sharedOptions = getTaskGroupOptions(group);
-    const text = escapeHTML(group.sharedText || "");
+    const text = formatText(group.sharedText || "");
 
     const passage = text.replace(/\[(\d+)\](?:\s*_+)?/g, (match, number) => {
         const question = questionsByNumber.get(String(number));
@@ -948,13 +968,13 @@ function renderEnglishClozeGroup(test, group, questions, groupIndex) {
         return `
             <select class="runner-answer-input runner-english-gap"
                 aria-label="Відповідь на завдання ${number}"
-                data-answer-key="${escapeHTML(key)}"
+                data-answer-key="${formatText(key)}"
                 data-answer-mode="single">
                 <option value="">${number}</option>
                 ${options.map((option, index) => `
                     <option value="${index}"
                         ${String(selected) === String(index) ? "selected" : ""}>
-                        ${escapeHTML(getOptionText(option))}
+                        ${formatText(getOptionText(option))}
                     </option>
                 `).join("")}
             </select>
@@ -975,11 +995,11 @@ function renderEnglishClozeGroup(test, group, questions, groupIndex) {
 
             <div class="runner-task-group-header">
                 <h3>
-                    ${escapeHTML(group.title || `Завдання ${questions[0]?.number || ""}–${questions[questions.length - 1]?.number || ""}`)}
+                    ${formatText(group.title || `Завдання ${questions[0]?.number || ""}–${questions[questions.length - 1]?.number || ""}`)}
                 </h3>
 
                 ${group.description ? `
-                    <p>${escapeHTML(group.description)}</p>
+                    <p>${formatText(group.description)}</p>
                 ` : ""}
             </div>
 
@@ -991,7 +1011,7 @@ function renderEnglishClozeGroup(test, group, questions, groupIndex) {
                 <button class="runner-save-button"
                     type="button"
                     data-save-group="${groupIndex}"
-                    data-save-group-keys="${escapeHTML(JSON.stringify(keys))}">
+                    data-save-group-keys="${formatText(JSON.stringify(keys))}">
                     ${isSaved ? "Збережено" : "Зберегти відповіді"}
                 </button>
 
@@ -1022,7 +1042,7 @@ function renderEnglishTaskGroup(test, group, groupIndex) {
     const sharedText = firstType === "readingComprehension"
         ? `
             <div class="runner-english-passage">
-                ${escapeHTML(group.sharedText || "")}
+                ${formatText(group.sharedText || "")}
             </div>
         `
         : "";
@@ -1030,14 +1050,14 @@ function renderEnglishTaskGroup(test, group, groupIndex) {
     return `
         <section class="runner-task-group" id="runner-task-group-${groupIndex}">
             <div class="runner-task-group-header">
-                <h3>${escapeHTML(group.title || `Блок ${groupIndex + 1}`)}</h3>
-                ${group.description ? `<p>${escapeHTML(group.description)}</p>` : ""}
+                <h3>${formatText(group.title || `Блок ${groupIndex + 1}`)}</h3>
+                ${group.description ? `<p>${formatText(group.description)}</p>` : ""}
             </div>
             ${sharedText}
             <div class="runner-questions">
                 ${questions.map((question, index) =>
-                    renderEnglishQuestion(question, test, group, `${groupIndex}-${index}`)
-                ).join("")}
+        renderEnglishQuestion(question, test, group, `${groupIndex}-${index}`)
+    ).join("")}
             </div>
         </section>
     `;
@@ -1046,12 +1066,12 @@ function renderEnglishTaskGroup(test, group, groupIndex) {
 function renderEnglishTest(test) {
     return `
         <h3 class="runner-test-heading">
-            ${escapeHTML(test.subject || test.title)}
+            ${formatText(test.subject || test.title)}
         </h3>
         <div class="runner-english-test">
             ${test.taskGroups.map((group, index) =>
-                renderEnglishTaskGroup(test, group, index)
-            ).join("")}
+        renderEnglishTaskGroup(test, group, index)
+    ).join("")}
         </div>
     `;
 }
@@ -1067,7 +1087,7 @@ function renderSubjectTabs() {
             <button type="button"
                 class="runner-subject-tab ${index === currentTestIndex ? "active" : ""}"
                 data-subject-index="${index}">
-                ${escapeHTML(test.subject || test.title)}
+                ${formatText(test.subject || test.title)}
                 <span class="runner-subject-tab-count">
                     ${count}/${test.questions?.length || 0}
                 </span>
@@ -1083,24 +1103,24 @@ function renderQuestionNavigation(test) {
                 <h3 class="runner-navigation-title">Блоки завдань</h3>
                 <div class="runner-navigation-grid">
                     ${test.taskGroups.map((group, index) => {
-                        const questions = getTaskGroupQuestions(test, group);
-                        const savedCount = questions.filter(question => {
-                            const key = getQuestionKey(test.id, question);
+            const questions = getTaskGroupQuestions(test, group);
+            const savedCount = questions.filter(question => {
+                const key = getQuestionKey(test.id, question);
 
-                            return savedKeys.has(key) && !dirtyKeys.has(key);
-                        }).length;
+                return savedKeys.has(key) && !dirtyKeys.has(key);
+            }).length;
 
-                        const saved = questions.length > 0 &&
-                            savedCount === questions.length;
+            const saved = questions.length > 0 &&
+                savedCount === questions.length;
 
-                        return `
+            return `
                             <button type="button"
                                 class="runner-nav-number ${saved ? "saved" : ""}"
                                 data-nav-group-index="${index}">
                                 ${index + 1}
                             </button>
                         `;
-                    }).join("")}
+        }).join("")}
                 </div>
                 <div class="runner-navigation-legend">
                     <span class="runner-legend-item">
@@ -1121,17 +1141,17 @@ function renderQuestionNavigation(test) {
             <h3 class="runner-navigation-title">Завдання</h3>
             <div class="runner-navigation-grid">
                 ${(test.questions || []).map((question, index) => {
-                    const key = getQuestionKey(test.id, question);
-                    const saved = savedKeys.has(key) && !dirtyKeys.has(key);
+        const key = getQuestionKey(test.id, question);
+        const saved = savedKeys.has(key) && !dirtyKeys.has(key);
 
-                    return `
+        return `
                         <button type="button"
                             class="runner-nav-number ${saved ? "saved" : ""}"
                             data-nav-index="${index}">
-                            ${escapeHTML(question.number)}
+                            ${formatText(question.number)}
                         </button>
                     `;
-                }).join("")}
+    }).join("")}
             </div>
             <div class="runner-navigation-legend">
                 <span class="runner-legend-item">
@@ -1147,6 +1167,7 @@ function renderQuestionNavigation(test) {
     `;
 }
 
+
 function renderCurrentSubject() {
     const test = currentTests[currentTestIndex];
 
@@ -1157,11 +1178,14 @@ function renderCurrentSubject() {
 
     if (!container || !navigation) return;
 
+    // Зберігаємо таймер перед заміною навігації
+    const timer = document.querySelector(".runner-timer");
+
     if (isGroupedEnglishTest(test)) {
         container.innerHTML = renderEnglishTest(test);
     } else {
         container.innerHTML = `
-            <h3 class="runner-test-heading">${escapeHTML(test.subject || test.title)}</h3>
+            <h3 class="runner-test-heading">${formatText(test.subject || test.title)}</h3>
             <div class="runner-questions">
                 ${(test.questions || []).map((question, index) =>
                     renderQuestion(question, test, index)
@@ -1170,7 +1194,25 @@ function renderCurrentSubject() {
         `;
     }
 
+    // Перемальовуємо навігацію
     navigation.outerHTML = renderQuestionNavigation(test);
+
+    // Повертаємо таймер у нову навігаційну панель
+    const newNavigation = document.getElementById("runner-question-nav");
+
+    if (timer && newNavigation) {
+        const navigationTitle = newNavigation.querySelector(
+            ".runner-navigation-title"
+        );
+
+        if (navigationTitle) {
+            newNavigation.insertBefore(timer, navigationTitle);
+        } else {
+            newNavigation.prepend(timer);
+        }
+    }
+
+    moveRunnerTimerToNavigation();
 
     attachAnswerListeners();
     attachQuestionSaveButtons();
@@ -1181,6 +1223,7 @@ function renderCurrentSubject() {
     updateFormulaAvailability();
     typesetMath(container);
 }
+
 
 function attachSubjectTabs() {
     const tabs = document.getElementById("runner-subject-tabs");
@@ -1208,7 +1251,6 @@ function attachSubjectTabs() {
         });
     });
 }
-
 function attachQuestionNavigation() {
     const navigation = document.getElementById("runner-question-nav");
 
@@ -1797,7 +1839,6 @@ function attachFormulaPanel() {
         panel.hidden = true;
     });
 }
-
 function hideFormulaPanel() {
     const button = document.getElementById("runner-formulas-toggle");
     const panel = document.getElementById("runner-formulas-panel");
@@ -1822,7 +1863,7 @@ function renderBlockInterface() {
         <div class="runner-workspace">
             <div class="runner-topbar">
                 <div>
-                    <h2>${escapeHTML(currentSession.title)}</h2>
+                    <h2>${formatText(currentSession.title)}</h2>
                     <p class="runner-muted">Блок ${currentBlockNumber} із ${currentSession.blocks.length}</p>
                 </div>
                 <div class="runner-timer">
@@ -1903,12 +1944,12 @@ function startBlockTimer() {
         if (remaining <= 0) {
             clearInterval(timerInterval);
             timerInterval = null;
-            finishCurrentBlock();
+            void finishTestingByTime();
         }
     }
 
-    tick();
     timerInterval = setInterval(tick, 1000);
+    tick();
 }
 
 function attachFinishBlockButton() {
@@ -1939,6 +1980,98 @@ function attachFinishBlockButton() {
 
         await finishCurrentBlock();
     });
+}
+
+async function finishTestingByTime() {
+    if (isFinishing) return;
+
+    isFinishing = true;
+
+    const button = document.getElementById("runner-finish-block");
+    let stage = "Автоматичне завершення за часом";
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Завершення тестування...";
+    }
+
+    try {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = null;
+        hideFormulaPanel();
+
+        stage = "Очікування поточного збереження";
+        await savingPromise;
+
+        stage = "Підготовка всіх відповідей до збереження";
+        const nextSavedAnswers = { ...savedAnswers };
+
+        for (const key of [...dirtyKeys]) {
+            if (Object.prototype.hasOwnProperty.call(answers, key)) {
+                nextSavedAnswers[key] = JSON.parse(
+                    JSON.stringify(answers[key])
+                );
+            } else {
+                delete nextSavedAnswers[key];
+            }
+        }
+
+        stage = "Збереження відповідей у базі даних";
+        await updateDoc(doc(db, "testAttempts", currentAttempt.id), {
+            answers: nextSavedAnswers,
+            lastUpdatedAt: serverTimestamp()
+        });
+
+        savedAnswers = nextSavedAnswers;
+        dirtyKeys.clear();
+        currentAttempt = {
+            ...currentAttempt,
+            answers: nextSavedAnswers
+        };
+
+        stage = "Автоматичне оцінювання всіх предметів";
+        const result = await scoreStudentAttempt({
+            sessionId,
+            studentId: currentUser.uid,
+            session: currentSession,
+            attempt: {
+                ...currentAttempt,
+                answers: { ...nextSavedAnswers }
+            }
+        });
+
+        stage = "Оновлення статусу спроби";
+        await updateAttempt({
+            status: "completed",
+            currentBlock: currentBlockNumber
+        });
+
+        sessionStorage.removeItem(
+            `nmt_timer_${currentAttempt.id}_${currentBlockNumber}`
+        );
+
+        stage = "Відображення результатів";
+        showCompletedScreen(result);
+    } catch (error) {
+        console.error("Помилка автоматичного завершення тестування:", {
+            stage,
+            code: error.code,
+            message: error.message,
+            error
+        });
+
+        showRunnerNotice(
+            error.message ||
+            "Час завершився, але не вдалося зберегти відповіді або обчислити результат. Перевірте з'єднання."
+        );
+
+        isFinishing = false;
+
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Завершити блок";
+        }
+    }
 }
 
 async function finishCurrentBlock() {
@@ -2129,7 +2262,7 @@ function showCompletedScreen(result = null) {
                 <div class="runner-result-subjects">
                     ${result.subjects.map(item => `
                         <div class="runner-result-subject">
-                            <span>${escapeHTML(item.subject || item.title)}</span>
+                            <span>${formatText(item.subject || item.title)}</span>
                             <strong>
                                 ${item.score} із ${item.maxScore} балів
                             </strong>

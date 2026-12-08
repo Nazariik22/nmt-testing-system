@@ -557,6 +557,7 @@
     font-weight: 600;
 }
 
+
 .runner-question-navigation {
     position: sticky;
     top: 18px;
@@ -567,7 +568,55 @@
     border: 1px solid #e1e6ee;
     border-radius: 11px;
 }
+.runner-question-navigation .runner-timer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 18px;
+    padding: 14px 10px;
+    border: 1px solid #dce3ec;
+    border-radius: 9px;
+    background: #f8fafc;
+    text-align: center;
+}
 
+.runner-question-navigation .runner-timer-value {
+    font-size: 27px;
+    line-height: 1.2;
+}
+
+.runner-question-navigation .runner-timer.warning {
+    border-color: #fecaca;
+    background: #fef2f2;
+}
+/* Годинник у бічній панелі */
+.runner-question-navigation .runner-timer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 18px;
+    padding: 14px 10px;
+    border: 1px solid #dce3ec;
+    border-radius: 9px;
+    background: #f8fafc;
+    text-align: center;
+}
+
+.runner-question-navigation .runner-timer-value {
+    font-size: 27px;
+    line-height: 1.2;
+}
+
+.runner-question-navigation .runner-timer.warning {
+    border-color: #fecaca;
+    background: #fef2f2;
+}
+
+.runner-question-navigation .runner-timer.warning .runner-timer-value {
+    color: #dc2626;
+}
 .runner-navigation-title {
     margin: 0 0 14px;
     color: #253247;
@@ -1209,4 +1258,8 @@
     .runner-question-prompt {
         font-size: 14px;
     }
+}
+.runner-primary-button{
+    position: relative;
+    top: 15px;
 }

@@ -1446,13 +1446,29 @@ function getQuestionIsFilled(question) {
                 question.options.filter(option => option.trim()).length >= 2 &&
                 Number.isInteger(Number(question.correctIndex));
 
+
         case "matching":
             return prompt !== "" &&
                 Array.isArray(question.leftItems) &&
                 Array.isArray(question.rightItems) &&
                 question.leftItems.length >= 2 &&
                 question.rightItems.length >= 2 &&
-                question.leftItems.every(item => item.text?.trim() && item.match !== "");
+                question.leftItems.every(item =>
+                    typeof item === "string" && item.trim() !== ""
+                ) &&
+                question.rightItems.every(item =>
+                    typeof item === "string" && item.trim() !== ""
+                ) &&
+                Array.isArray(question.correctMap) &&
+                question.correctMap.length === question.leftItems.length &&
+                question.correctMap.every(value =>
+                    value !== null &&
+                    value !== "" &&
+                    Number.isInteger(Number(value)) &&
+                    Number(value) >= 0 &&
+                    Number(value) < question.rightItems.length
+                );
+
 
         case "sequence":
             return prompt !== "" &&

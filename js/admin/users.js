@@ -35,12 +35,9 @@ const inactiveCount = document.querySelector("#inactive-count");
 
 const resultsCount = document.querySelector("#results-count");
 
-// Дані
-
 let users = [];
+let classes = new Map();
 let currentAdminId = null;
-
-// Допоміжні функції
 
 function showMessage(message, type = "") {
     usersMessage.textContent = message;
@@ -79,8 +76,6 @@ function getInitials(fullName) {
         .toUpperCase();
 }
 
-// Завантаження користувачів
-
 async function loadUsers() {
     refreshButton.disabled = true;
     refreshButton.textContent = "Завантаження...";
@@ -88,12 +83,22 @@ async function loadUsers() {
     showMessage("Завантаження користувачів...");
 
     try {
-        const usersSnapshot = await getDocs(collection(db, "users"));
+        const [usersSnapshot, classesSnapshot] = await Promise.all([
+            getDocs(collection(db, "users")),
+            getDocs(collection(db, "classes"))
+        ]);
 
         users = usersSnapshot.docs.map(document => ({
             id: document.id,
             ...document.data()
         }));
+
+        classes = new Map(
+            classesSnapshot.docs.map(document => [
+                document.id,
+                document.data().name || "Без назви"
+            ])
+        );
 
         updateSummary();
         renderUsers();
@@ -104,7 +109,7 @@ async function loadUsers() {
         console.error("Помилка завантаження користувачів:", error);
 
         showMessage(
-            "Не вдалося завантажити список користувачів. Перевірте правила Firestore.",
+            "Не вдалося завантажити список користувачів або класів. Перевірте правила Firestore.",
             "error"
         );
 
@@ -113,8 +118,6 @@ async function loadUsers() {
         refreshButton.textContent = "↻ Оновити";
     }
 }
-
-// Підрахунок показників
 
 function updateSummary() {
     totalCount.textContent = users.length;
@@ -180,7 +183,9 @@ function renderUsers() {
         const isCurrentAdmin = user.id === currentAdminId;
         const isAdmin = user.role === "admin";
 
-        const className = user.classId || "—";
+        const className = user.classId
+    ? classes.get(user.classId) || "Клас не знайдено"
+    : "—";
 
         row.innerHTML = `
             <td>
