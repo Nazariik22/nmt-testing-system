@@ -1,22 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="uk">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Кабінет учителя | NMT System</title>
-
     <link rel="stylesheet" href="../css/main.css">
     <link rel="stylesheet" href="../css/teacher.css">
 </head>
-
 <body>
-
     <div class="teacher-layout">
-
-        <!-- Бічна панель -->
         <aside class="teacher-sidebar">
-
             <div class="sidebar-brand">
                 <div class="brand-icon">НМТ</div>
                 <div>
@@ -24,83 +18,65 @@
                     <span>Освітня платформа</span>
                 </div>
             </div>
-
             <nav class="sidebar-nav">
                 <a href="dashboard.html" class="nav-link active">
                     <span class="nav-icon">⌂</span>
                     Головна
                 </a>
-
                 <a href="#subjects-section" class="nav-link">
                     <span class="nav-icon">▦</span>
                     Мої предмети
                 </a>
-
                 <a href="tests.html" class="nav-link">
                     <span class="nav-icon">▤</span>
                     Мої тести
                 </a>
-
+                <a href="statistics.html" class="nav-link">
+                    <span class="nav-icon">▥</span>
+                    Статистика учнів
+                </a>
                 <a href="#profile-section" class="nav-link">
                     <span class="nav-icon">◉</span>
                     Мій профіль
                 </a>
             </nav>
-
             <div class="sidebar-bottom">
-
                 <div class="sidebar-user">
                     <div class="user-avatar" id="sidebar-avatar">В</div>
-
                     <div class="sidebar-user-info">
                         <strong id="sidebar-name">Завантаження...</strong>
                         <span>Учитель</span>
                     </div>
                 </div>
-
                 <button class="logout-button" id="logout-button">
                     <span>↪</span>
                     Вийти із системи
                 </button>
-
             </div>
-
         </aside>
-
-        <!-- Основна частина -->
         <main class="teacher-main">
-
             <header class="teacher-header">
                 <div>
                     <h1>Кабінет учителя</h1>
                     <p>Ваш робочий простір для створення тестів і підготовки до НМТ</p>
                 </div>
-
                 <div class="header-user">
                     <div class="user-avatar" id="header-avatar">В</div>
                 </div>
             </header>
-
-            <!-- Вітання -->
             <section class="teacher-welcome">
                 <div class="welcome-content">
                     <span class="welcome-label">ОСОБИСТИЙ КАБІНЕТ</span>
-
                     <h2 id="welcome-name">Вітаємо!</h2>
-
                     <p>
                         Тут ви можете керувати своїми предметами,
                         створювати тестові завдання та переглядати
-                        результати роботи.
+                        результати роботи учнів.
                     </p>
                 </div>
-
                 <div class="welcome-decoration">НМТ</div>
             </section>
-
-            <!-- Статистика -->
             <section class="teacher-statistics">
-
                 <div class="stat-card">
                     <div class="stat-icon">▦</div>
                     <div>
@@ -108,7 +84,6 @@
                         <strong id="subjects-count">0</strong>
                     </div>
                 </div>
-
                 <div class="stat-card">
                     <div class="stat-icon">▤</div>
                     <div>
@@ -116,7 +91,6 @@
                         <strong id="tests-count">0</strong>
                     </div>
                 </div>
-
                 <div class="stat-card">
                     <div class="stat-icon">✓</div>
                     <div>
@@ -124,108 +98,84 @@
                         <strong id="published-count">0</strong>
                     </div>
                 </div>
-
             </section>
-
-            <!-- Предмети -->
             <section class="teacher-section" id="subjects-section">
-
                 <div class="section-heading">
                     <div>
                         <h2>Мої предмети</h2>
                         <p>Предмети, закріплені за вашим обліковим записом</p>
                     </div>
                 </div>
-
                 <div class="subjects-grid" id="subjects-grid">
-
                     <div class="section-loading">
                         Завантаження предметів...
                     </div>
-
                 </div>
-
             </section>
-
-            <!-- Тести -->
-
-            <!-- Тести -->
             <section class="teacher-section" id="tests-section">
-
                 <div class="section-heading">
                     <div>
                         <h2>Мої тести</h2>
                         <p>Тестові матеріали, створені вами</p>
                     </div>
-
                     <a href="tests.html" class="teacher-tests-link">
                         Відкрити банк тестів
                         <span>→</span>
                     </a>
                 </div>
-
                 <div id="dashboard-tests-container">
-
                     <div class="section-loading">
                         Завантаження тестів...
                     </div>
-
                 </div>
-
             </section>
-
-            <!-- Профіль -->
+            <section class="teacher-section" id="statistics-section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Статистика учнів</h2>
+                        <p>Аналіз результатів тестування з ваших предметів</p>
+                    </div>
+                    <a href="statistics.html" class="teacher-tests-link">
+                        Переглянути статистику
+                        <span>→</span>
+                    </a>
+                </div>
+            </section>
             <section class="teacher-section" id="profile-section">
-
                 <div class="section-heading">
                     <div>
                         <h2>Мій профіль</h2>
                         <p>Інформація про ваш обліковий запис</p>
                     </div>
                 </div>
-
                 <div class="profile-card">
-
                     <div class="profile-row">
                         <span>ПІБ</span>
                         <strong id="profile-name">Завантаження...</strong>
                     </div>
-
                     <div class="profile-row">
                         <span>Логін</span>
                         <strong id="profile-username">Завантаження...</strong>
                     </div>
-
                     <div class="profile-row">
                         <span>Роль у системі</span>
                         <strong>Учитель</strong>
                     </div>
-
                     <div class="profile-row">
                         <span>Статус облікового запису</span>
                         <strong class="status-active" id="profile-status">Активний</strong>
                     </div>
-
                 </div>
-
             </section>
-
             <footer class="teacher-footer">
                 NMT System · Освітня платформа
             </footer>
-
         </main>
-
     </div>
-
-    <!-- Екран завантаження -->
     <div class="page-loading" id="page-loading">
         <div class="loading-spinner"></div>
         <p>Завантаження кабінету...</p>
     </div>
-
     <script type="module" src="../js/teacher/dashboard.js"></script>
-
 </body>
-
 </html>

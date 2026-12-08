@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Статистика учнів</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/statistics.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <div>
+                <h1>Статистика учнів</h1>
+                <p>Аналіз результатів тестування з ваших предметів</p>
+            </div>
+            <a href="dashboard.html" class="btn btn-secondary">Назад</a>
+        </header>
+
+        <main class="dashboard-content">
+            <section class="statistics-summary">
+                <div class="stat-card">
+                    <h3>Учні</h3>
+                    <p id="activeStudentsCount">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Результати</h3>
+                    <p id="resultsCount">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Середній результат</h3>
+                    <p id="averagePercent">0%</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Мої предмети</h3>
+                    <p id="subjectsCount">0</p>
+                </div>
+            </section>
+
+            <section class="charts-section">
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-card-heading">
+                            <h3>Середній результат за предметами</h3>
+                            <p>Середній відсоток виконання тестів</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="subjectAverageChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-card-heading">
+                            <h3>Розподіл результатів</h3>
+                            <p>Кількість результатів за рівнями успішності</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="performanceLevelsChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card chart-card-wide">
+                        <div class="chart-card-heading">
+                            <h3>Динаміка результатів</h3>
+                            <p>Зміна результатів учня в часі</p>
+                        </div>
+                        <div class="chart-selectors">
+                            <div class="chart-filter">
+                                <label for="trendStudentFilter">Учень</label>
+                                <select id="trendStudentFilter">
+                                    <option value="">Оберіть учня</option>
+                                </select>
+                            </div>
+                            <div class="chart-filter">
+                                <label for="trendSubjectFilter">Предмет</label>
+                                <select id="trendSubjectFilter">
+                                    <option value="">Усі доступні предмети</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="chart-container chart-container-large">
+                            <canvas id="resultsTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="statistics-table-section">
+                <div class="section-heading">
+                    <h2>Результати учнів</h2>
+                </div>
+                <div class="statistics-filters">
+                    <div class="chart-filter">
+                        <label for="subjectFilter">Предмет</label>
+                        <select id="subjectFilter">
+                            <option value="">Усі мої предмети</option>
+                        </select>
+                    </div>
+                    <div class="chart-filter">
+                        <label for="studentSearch">Пошук учня</label>
+                        <input type="text" id="studentSearch" placeholder="Введіть ім'я учня">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="statistics-table">
+                        <thead>
+                            <tr>
+                                <th>Учень</th>
+                                <th>Клас</th>
+                                <th>Предмет</th>
+                                <th>Результат</th>
+                                <th>Відсоток</th>
+                                <th>Бал НМТ</th>
+                                <th>Дата</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statisticsTableBody"></tbody>
+                    </table>
+                </div>
+                <p id="emptyResults" class="empty-state" hidden>Результатів поки немає.</p>
+                <p id="visibleResultsCount"></p>
+            </section>
+
+            <section id="studentHistoryPanel" class="student-history-panel" hidden>
+                <div class="history-heading">
+                    <div>
+                        <h2 id="historyStudentName">Історія учня</h2>
+                        <p id="historyStudentClass"></p>
+                    </div>
+                    <button id="closeStudentHistory" class="btn btn-secondary" type="button">Закрити</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="statistics-table">
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>Тестування</th>
+                                <th>Предмет</th>
+                                <th>Результат</th>
+                                <th>Відсоток</th>
+                                <th>Бал НМТ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentHistoryBody"></tbody>
+                    </table>
+                </div>
+                <p id="emptyStudentHistory" class="empty-state" hidden>Історії результатів немає.</p>
+            </section>
+        </main>
+    </div>
+    <script type="module" src="../js/teacher/statistics.js"></script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f4f6fa">
+    <title>Статистика результатів | НМТ</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/statistics.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="dashboard-container">
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="header-title">
+                <h1>Статистика результатів</h1>
+                <p>Аналітика тестування та успішності учнів</p>
+            </div>
+            <div class="header-actions">
+                <a href="dashboard.html" class="back-button">← Панель адміністратора</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-main">
+        <div id="statisticsLoading" class="statistics-loading">
+            <div class="loading-spinner"></div>
+            <p>Завантаження статистики...</p>
+        </div>
+
+        <div id="statisticsError" class="statistics-error" hidden></div>
+
+        <div id="statisticsContent" hidden>
+            <section class="statistics-summary">
+                <div class="summary-card">
+                    <div class="summary-card-icon">👥</div>
+                    <div class="summary-card-content">
+                        <span class="summary-card-label">Активні учні</span>
+                        <strong id="activeStudentsCount">0</strong>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-card-icon">🏫</div>
+                    <div class="summary-card-content">
+                        <span class="summary-card-label">Класи</span>
+                        <strong id="classesCount">0</strong>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-card-icon">📝</div>
+                    <div class="summary-card-content">
+                        <span class="summary-card-label">Результати</span>
+                        <strong id="resultsCount">0</strong>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-card-icon">📚</div>
+                    <div class="summary-card-content">
+                        <span class="summary-card-label">Предмети</span>
+                        <strong id="subjectsCount">0</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="statistics-section charts-section">
+                <div class="statistics-section-heading">
+                    <div>
+                        <h2>Аналітика результатів</h2>
+                        <p>Графіки за опублікованими результатами тестування</p>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <article class="chart-card chart-card-wide">
+                        <div class="chart-card-heading">
+                            <h3>Середній результат за предметами</h3>
+                            <p>Середній відсоток від максимально можливого тестового бала</p>
+                        </div>
+                        <div class="chart-container chart-container-large">
+                            <canvas id="subjectAverageChart"></canvas>
+                        </div>
+                    </article>
+
+                    <article class="chart-card">
+                        <div class="chart-card-heading">
+                            <h3>Розподіл балів НМТ</h3>
+                            <p>Кількість учнів у кожному діапазоні офіційної шкали</p>
+                        </div>
+                        <div class="chart-filter">
+                            <label for="nmtSubjectFilter">Предмет</label>
+                            <select id="nmtSubjectFilter">
+                                <option value="">Оберіть предмет</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="nmtDistributionChart"></canvas>
+                        </div>
+                        <p id="nmtChartNote" class="chart-note"></p>
+                    </article>
+
+                    <article class="chart-card">
+                        <div class="chart-card-heading">
+                            <h3>Розподіл учнів за результатами</h3>
+                            <p>Частка учнів у кожній групі за відсотком виконання</p>
+                        </div>
+                        <div class="chart-filter">
+                            <label for="levelSubjectFilter">Предмет</label>
+                            <select id="levelSubjectFilter">
+                                <option value="">Усі предмети</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="performanceLevelsChart"></canvas>
+                        </div>
+                    </article>
+
+                    <article class="chart-card chart-card-wide">
+                        <div class="chart-card-heading">
+                            <h3>Динаміка результатів учня / учениці</h3>
+                            <p>Зміна набраних тестових балів у послідовних тестуваннях з одного предмета</p>
+                        </div>
+                        <div class="chart-selectors">
+                            <div class="chart-filter">
+                                <label for="trendStudentFilter">Учень / учениця</label>
+                                <select id="trendStudentFilter">
+                                    <option value="">Оберіть учня / ученицю</option>
+                                </select>
+                            </div>
+                            <div class="chart-filter">
+                                <label for="trendSubjectFilter">Предмет</label>
+                                <select id="trendSubjectFilter">
+                                    <option value="">Оберіть предмет</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="chart-container chart-container-large">
+                            <canvas id="resultsTrendChart"></canvas>
+                        </div>
+                        <p id="trendChartNote" class="chart-note"></p>
+                    </article>
+
+                    <article class="chart-card chart-card-wide">
+                        <div class="chart-card-heading">
+                            <h3>Результати учнів за конкретне тестування</h3>
+                            <p>Порівняння тестових балів із порогом подолання</p>
+                        </div>
+                        <div class="chart-filter chart-filter-wide">
+                            <label for="testSessionFilter">Тестування та предмет</label>
+                            <select id="testSessionFilter">
+                                <option value="">Оберіть тестування</option>
+                            </select>
+                        </div>
+                        <div class="chart-container chart-container-large">
+                            <canvas id="testResultsChart"></canvas>
+                        </div>
+                        <p id="testChartNote" class="chart-note"></p>
+                    </article>
+
+                    <article class="chart-card chart-card-wide">
+                        <div class="chart-card-heading">
+                            <h3>Порівняння результатів між класами</h3>
+                            <p>Середній відсоток виконання тестів у кожному класі</p>
+                        </div>
+                        <div class="chart-container chart-container-large">
+                            <canvas id="classComparisonChart"></canvas>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section id="subjectRankings" class="subject-rankings">
+                <div class="ranking-heading">
+                    <div>
+                        <h2>Рейтинг учнів за предметами</h2>
+                        <p>За останнім результатом учня з кожного предмета</p>
+                    </div>
+                </div>
+                <div id="subjectRankingsContent"></div>
+            </section>
+
+            <section class="statistics-section">
+                <div class="statistics-section-heading">
+                    <div>
+                        <h2>Результати тестування</h2>
+                        <p>Останні результати учнів за кожним предметом</p>
+                    </div>
+                    <div class="results-counter">
+                        Відображено: <strong id="visibleResultsCount">0</strong>
+                    </div>
+                </div>
+
+                <div class="statistics-filters">
+                    <div class="filter-group">
+                        <label for="classFilter">Клас</label>
+                        <select id="classFilter">
+                            <option value="">Усі класи</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="subjectFilter">Предмет</label>
+                        <select id="subjectFilter">
+                            <option value="">Усі предмети</option>
+                        </select>
+                    </div>
+                    <div class="filter-group filter-search">
+                        <label for="studentSearch">Пошук учня / учениці</label>
+                        <input type="search" id="studentSearch" placeholder="Введіть прізвище або ім’я..." autocomplete="off">
+                    </div>
+                    <div class="filter-actions">
+                        <button type="button" id="resetFilters" class="reset-filters-button">Скинути фільтри</button>
+                    </div>
+                </div>
+
+                <div class="statistics-table-wrapper">
+                    <table class="statistics-table">
+                        <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>Учень / учениця</th>
+                                <th>Клас</th>
+                                <th>Предмет</th>
+                                <th>Виконано</th>
+                                <th>Правильно</th>
+                                <th>Результат</th>
+                                <th>Максимум</th>
+                                <th>НМТ 100–200</th>
+                                <th>Дата</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statisticsTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="emptyResults" class="statistics-empty" hidden>
+                    <div class="empty-icon">📊</div>
+                    <h3>Результатів не знайдено</h3>
+                    <p>Змініть параметри фільтрації або перевірте наявність опублікованих результатів.</p>
+                </div>
+            </section>
+
+            <section id="studentHistoryPanel" class="student-history-panel" hidden>
+                <div class="history-heading">
+                    <div>
+                        <h2>Історія результатів учня / учениці</h2>
+                        <p>
+                            <strong id="historyStudentName"></strong>
+                            <span> · </span>
+                            <span id="historyStudentClass"></span>
+                        </p>
+                    </div>
+                    <button type="button" id="closeStudentHistory" class="close-history-button">Закрити</button>
+                </div>
+
+                <div class="statistics-table-wrapper">
+                    <table class="statistics-table history-table">
+                        <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>Предмет</th>
+                                <th>Тестування</th>
+                                <th>Дата</th>
+                                <th>Виконано</th>
+                                <th>Правильно</th>
+                                <th>Результат</th>
+                                <th>Максимум</th>
+                                <th>НМТ 100–200</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentHistoryBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="emptyStudentHistory" class="statistics-empty" hidden>
+                    <div class="empty-icon">📋</div>
+                    <h3>Історія порожня</h3>
+                    <p>Для цього учня ще немає опублікованих результатів.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script type="module" src="../js/admin/statistics.js"></script>
+</body>
+</html>
